@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment Variables (ห้ามขึ้น Git เด็ดขาด)
+.env
+.env.local
+.env.*.local
+
+# Build Outputs
+.next/
+dist/
+build/
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

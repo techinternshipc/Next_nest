@@ -7,7 +7,10 @@ async function bootstrap() {
 
   // เปิดใช้งาน CORS ให้ Frontend (Port 3000) เรียกใช้งานได้
   app.enableCors({
-    origin: 'true',
+    origin: [
+    'http://localhost:3000',
+    'http://192.168.1.10:8081', // เพิ่มพอร์ต 8081 ที่พี่คุม Server ให้มา
+  ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });

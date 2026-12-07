@@ -2,7 +2,8 @@ import { Suspense } from 'react';
 
 // 1. แยกส่วนที่ยิง API ออกมาเป็น Component ย่อย
 async function BackendStatus() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}`, {
+  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+  const res = await fetch(`${apiUrl}`, {
     cache: 'no-store',
   });
   

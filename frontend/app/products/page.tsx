@@ -35,7 +35,6 @@ async function getProducts(): Promise<{ data: Product[]; error: string | null }>
   }
 }
 
-// แยกส่วนที่เรียก fetch() มาอยู่ใน Component ย่อยเพื่อให้ <Suspense> ครอบได้
 async function ProductList() {
   const { data: products, error } = await getProducts();
 
@@ -62,7 +61,7 @@ async function ProductList() {
             className="group rounded-2xl bg-gradient-to-br from-indigo-300/60 via-purple-300/60 to-pink-300/60 p-[1.5px] shadow-md transition duration-300 hover:-translate-y-1 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 hover:shadow-xl hover:shadow-purple-300/50"
           >
             <div className="flex h-full flex-col justify-between overflow-hidden rounded-[15px] bg-white/90 backdrop-blur">
-              {/* ครอบ Link เฉพาะส่วนรูปภาพและข้อมูล เพื่อให้คลิกเข้าไปดูหน้าเดี่ยวได้ */}
+              {/* ครอบ Link เฉพาะส่วนรูปภาพและข้อมูล */}
               <Link href={`/products/${product.id}`} className="block flex-1">
                 <div className="relative overflow-hidden">
                   {product.imageUrl ? (
@@ -94,16 +93,34 @@ async function ProductList() {
                   <p className="mt-1 line-clamp-2 text-sm text-gray-600">
                     {product.description || 'ไม่มีรายละเอียดเพิ่มเติม'}
                   </p>
-
-                  {product.pdfUrl && (
-                    <span className="mt-3 inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-600">
-                      📄 มีเอกสาร PDF
-                    </span>
-                  )}
                 </div>
               </Link>
 
-              {/* แถบราคาและปุ่มลบ แยกอยู่นอก Link เพื่อไม่ให้คลิกชนกัน */}
+              {/* ส่วนปุ่มจัดการไฟล์ PDF (อยู่นอก Link เพื่อไม่ให้คลิกชนกัน) */}
+              {product.pdfUrl && (
+                <div className="mx-5 mt-3 flex items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-indigo-50/80 px-3 py-2">
+                  <span className="text-xs font-semibold text-indigo-700">📄 เอกสาร PDF</span>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={product.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-indigo-700"
+                    >
+                      เปิดอ่าน
+                    </a>
+                    <a
+                      href={product.pdfUrl}
+                      download
+                      className="rounded border border-indigo-300 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+                    >
+                      ดาวน์โหลด
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* แถบราคาและปุ่มลบ */}
               <div className="mt-4 flex items-center justify-between border-t border-purple-100 bg-gradient-to-r from-indigo-50/60 to-pink-50/60 p-5 pt-3">
                 <p className="bg-gradient-to-r from-emerald-500 to-cyan-600 bg-clip-text text-lg font-extrabold text-transparent">
                   ฿{product.price.toLocaleString()}

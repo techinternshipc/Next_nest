@@ -10,6 +10,7 @@ interface Product {
   price: number;
   description?: string;
   imageUrl?: string;
+  pdfUrl?: string;
 }
 
 // ฟังก์ชันดึงข้อมูลสินค้าทีละชิ้นจาก GET /api/products/:id
@@ -122,6 +123,37 @@ export default async function ProductDetailPage({
                     {product.description || 'ไม่มีรายละเอียดเพิ่มเติมสำหรับสินค้านี้'}
                   </p>
                 </div>
+
+                {product.pdfUrl && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 text-xs font-bold text-red-600">
+                        PDF
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">เอกสารประกอบสินค้า (PDF)</p>
+                        <p className="text-xs text-gray-500">คลิกเพื่อเปิดอ่านหรือดาวน์โหลดไฟล์</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={product.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                      >
+                        เปิดอ่าน PDF
+                      </a>
+                      <a
+                        href={product.pdfUrl}
+                        download
+                        className="rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                      >
+                        ดาวน์โหลด
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* แถบจัดการด้านล่าง */}
                 <div className="mt-8 flex items-center justify-end border-t border-purple-100 pt-6">

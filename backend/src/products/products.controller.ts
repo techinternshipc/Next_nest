@@ -7,7 +7,14 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
+import { existsSync, mkdirSync } from 'fs';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -15,6 +22,41 @@ import { UpdateProductDto } from './dto/update-product.dto';
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
+
+  @Post('upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (req, file, callback) => {
+          const uploadPath = './uploads';
+          if (!existsSync(uploadPath)) {
+            mkdirSync(uploadPath, { recursive: true });
+          }
+          callback(null, uploadPath);
+        },
+        filename: (req, file, callback) => {
+          const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
+        },
+      }),
+      fileFilter: (req, file, callback) => {
+        if (file.mimetype !== 'application/pdf') {
+          return callback(new BadRequestException('รองรับเฉพาะไฟล์ .pdf เท่านั้น'), false);
+        }
+        callback(null, true);
+      },
+      limits: { fileSize: 10 * 1024 * 1024 }, // จำกัดขนาด 10MB
+    }),
+  )
+  uploadPdf(@UploadedFile() file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('กรุณาเลือกไฟล์ PDF ที่ต้องการอัปโหลด');
+    }
+    return {
+      fileName: file.originalname,
+      pdfUrl: `/uploads/${file.filename}`,
+    };
+  }
 
   @Post()
   create(@Body() createProductDto: CreateProductDto) {

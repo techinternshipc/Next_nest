@@ -9,6 +9,7 @@ interface Product {
   price: number;
   description?: string;
   imageUrl?: string;
+  pdfUrl?: string;
 }
 
 async function getProducts(): Promise<{ data: Product[]; error: string | null }> {
@@ -93,6 +94,12 @@ async function ProductList() {
                   <p className="mt-1 line-clamp-2 text-sm text-gray-600">
                     {product.description || 'ไม่มีรายละเอียดเพิ่มเติม'}
                   </p>
+
+                  {product.pdfUrl && (
+                    <span className="mt-3 inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-600">
+                      📄 มีเอกสาร PDF
+                    </span>
+                  )}
                 </div>
               </Link>
 

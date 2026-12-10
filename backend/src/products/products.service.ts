@@ -2,10 +2,25 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from '../prisma.service';
+import { join } from 'path';
+import { existsSync, unlinkSync } from 'fs';
 
 @Injectable()
 export class ProductsService {
   constructor(private prisma: PrismaService) {}
+
+  private deleteOldFile(fileUrl?: string | null) {
+    if (!fileUrl) return;
+    const fileName = fileUrl.replace('/uploads/', '');
+    const filePath = join(process.cwd(), 'uploads', fileName);
+    if (existsSync(filePath)) {
+      try {
+        unlinkSync(filePath);
+      } catch (err) {
+        console.error('Failed to delete old file:', err);
+      }
+    }
+  }
 
   create(createProductDto: CreateProductDto) {
     return this.prisma.product.create({

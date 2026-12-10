@@ -12,14 +12,15 @@ export default function AddProductForm() {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // ใช้ portal ได้เฉพาะฝั่ง client หลัง mount แล้ว
   useEffect(() => {
     setMounted(true);
   }, []);
+
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -31,21 +32,37 @@ export default function AddProductForm() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
 
     try {
+      let uploadedPdfUrl: string | undefined = undefined;
+
+      if (pdfFile) {
+        const formData = new FormData();
+        formData.append('file', pdfFile);
+
+        const uploadRes = await fetch(`${apiUrl}/products/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok) {
+          throw new Error(uploadData.message || 'อัปโหลดไฟล์ PDF ไม่สำเร็จ');
+        }
+        uploadedPdfUrl = uploadData.pdfUrl;
+      }
+
       const res = await fetch(`${apiUrl}/products`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
           price: Number(price),
           description: description.trim() || undefined,
           imageUrl: imageUrl.trim() || undefined,
+          pdfUrl: uploadedPdfUrl,
         }),
       });
 
       const data = await res.json();
-
       if (!res.ok) {
         const message = Array.isArray(data.message)
           ? data.message.join(', ')
@@ -57,6 +74,7 @@ export default function AddProductForm() {
       setPrice('');
       setDescription('');
       setImageUrl('');
+      setPdfFile(null);
       setIsOpen(false);
       router.refresh();
     } catch (err: any) {
@@ -139,6 +157,21 @@ export default function AddProductForm() {
                     placeholder="https://example.com/product.jpg"
                     className={inputClass}
                   />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                    เอกสารรายละเอียดสินค้า (.pdf ไม่เกิน 10MB)
+                  </label>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                    className="w-full rounded-lg border border-purple-200 bg-white/80 px-3 py-1.5 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-purple-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-purple-700 hover:file:bg-purple-200"
+                  />
+                  {pdfFile && (
+                    <p className="mt-1 text-xs text-purple-600">ไฟล์ที่เลือก: {pdfFile.name}</p>
+                  )}
                 </div>
 
                 <div>

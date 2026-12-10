@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: "http://backend:3001/api/:path*",
       },
+      {
+        source: "/uploads/:path*",
+        destination: "http://backend:3001/uploads/:path*",
+      },
     ];
   },
 };

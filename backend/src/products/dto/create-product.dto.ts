@@ -16,4 +16,8 @@ export class CreateProductDto {
   @IsString({ message: 'URL รูปภาพต้องเป็นข้อความ' })
   @IsOptional()
   imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  imagePath?: string;
 }

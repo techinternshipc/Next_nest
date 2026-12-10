@@ -19,15 +19,17 @@ services:
   backend:
     build: ./backend
     container_name: my-web-backend
+    restart: unless-stopped
     ports:
       - "3001:3001"
+    volumes:
+      - ./uploads:/app/uploads
     environment:
       DATABASE_URL: "mysql://root:rootpassword@mysql-db:3306/next_nest_db"
       PORT: 3001
     depends_on:
       mysql-db:
         condition: service_healthy
-    restart: unless-stopped
 
   frontend:
     build: ./frontend

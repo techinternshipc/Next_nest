@@ -19,5 +19,5 @@ export class CreateProductDto {
 
   @IsOptional()
   @IsString()
-  imagePath?: string;
+  pdfUrl?: string;
 }

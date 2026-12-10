@@ -12,7 +12,8 @@ model Product {
   name        String
   price       Float
   description String?  @db.Text
-  imageUrl    String?  @db.Text
+  imageUrl    String?
+  pdfUrl      String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

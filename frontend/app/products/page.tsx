@@ -12,7 +12,7 @@ interface Product {
 }
 
 async function getProducts(): Promise<{ data: Product[]; error: string | null }> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
 
   try {
     const res = await fetch(`${apiUrl}/products`, {

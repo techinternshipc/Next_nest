@@ -28,7 +28,7 @@ export default function AddProductForm() {
     setIsSubmitting(true);
     setErrorMsg(null);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
 
     try {
       const res = await fetch(`${apiUrl}/products`, {

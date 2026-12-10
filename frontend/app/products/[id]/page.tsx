@@ -14,7 +14,7 @@ interface Product {
 
 // ฟังก์ชันดึงข้อมูลสินค้าทีละชิ้นจาก GET /api/products/:id
 async function getProductById(id: string): Promise<{ data: Product | null; isNotFound: boolean; error: string | null }> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
 
   try {
     const res = await fetch(`${apiUrl}/products/${id}`, {

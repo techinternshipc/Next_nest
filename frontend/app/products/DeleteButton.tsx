@@ -18,7 +18,7 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
     if (!confirmed) return;
 
     setIsDeleting(true);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
 
     try {
       // 2. ยิงคำสั่ง DELETE ไปที่ NestJS

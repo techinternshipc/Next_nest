@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from '../prisma.service';
-import { join } from 'path';
+import { join, basename } from 'path';
 import { existsSync, unlinkSync } from 'fs';
 
 @Injectable()
@@ -11,11 +11,13 @@ export class ProductsService {
 
   private deleteOldFile(fileUrl?: string | null) {
     if (!fileUrl) return;
-    const fileName = fileUrl.replace('/uploads/', '');
+    const fileName = basename(fileUrl);
     const filePath = join(process.cwd(), 'uploads', fileName);
+
     if (existsSync(filePath)) {
       try {
         unlinkSync(filePath);
+        console.log('ลบไฟล์สำเร็จ:', filePath);
       } catch (err) {
         console.error('Failed to delete old file:', err);
       }
@@ -45,7 +47,14 @@ export class ProductsService {
   }
 
   async update(id: number, updateProductDto: UpdateProductDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    if (
+      updateProductDto.pdfUrl &&
+      existing.pdfUrl &&
+      updateProductDto.pdfUrl !== existing.pdfUrl
+    ) {
+      this.deleteOldFile(existing.pdfUrl);
+    }
     return this.prisma.product.update({
       where: { id },
       data: updateProductDto,
@@ -53,7 +62,8 @@ export class ProductsService {
   }
 
   async remove(id: number) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    this.deleteOldFile(existing.pdfUrl);
     return this.prisma.product.delete({
       where: { id },
     });

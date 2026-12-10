@@ -58,18 +58,21 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 p-8">
-      {/* วงกลมเบลอตกแต่งพื้นหลัง */}
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 opacity-30 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-gradient-to-br from-pink-400 to-orange-300 opacity-30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-gradient-to-br from-cyan-300 to-blue-400 opacity-30 blur-3xl" />
+    <main className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
+      {/* พื้นหลัง mesh gradient + เส้นตาราง */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-indigo-600/40 blur-[120px]" />
+        <div className="absolute -right-32 top-20 h-[30rem] w-[30rem] rounded-full bg-fuchsia-600/30 blur-[130px]" />
+        <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-cyan-500/20 blur-[120px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+      </div>
 
-      <div className="relative mx-auto max-w-3xl">
+      <div className="relative mx-auto max-w-6xl px-6 py-10 sm:px-8">
         {/* ปุ่มย้อนกลับ */}
-        <div className="mb-6">
+        <div className="mb-10">
           <Link
             href="/products"
-            className="inline-flex items-center rounded-lg border border-white/70 bg-white/70 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm backdrop-blur transition hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 backdrop-blur transition hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
             ← กลับไปหน้ารายการสินค้าทั้งหมด
           </Link>
@@ -77,62 +80,72 @@ export default async function ProductDetailPage({
 
         {/* กรณีเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ */}
         {error && (
-          <div className="rounded-xl border border-red-200 bg-gradient-to-r from-red-50 to-orange-50 p-4 text-red-700 shadow-sm">
-            <p className="font-semibold">เกิดข้อผิดพลาด</p>
-            <p className="text-sm">{error}</p>
+          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-rose-200">
+            <span className="mt-0.5 text-xl">⚠️</span>
+            <div>
+              <p className="font-semibold text-rose-100">เกิดข้อผิดพลาด</p>
+              <p className="mt-0.5 text-sm text-rose-200/80">{error}</p>
+            </div>
           </div>
         )}
 
-        {/* การ์ดรายละเอียดสินค้าแบบเต็ม */}
+        {/* รายละเอียดสินค้าแบบเต็ม: 2 คอลัมน์ (รูปซ้าย / ข้อมูลขวา) */}
         {product && (
-          <div className="rounded-3xl bg-gradient-to-br from-indigo-400 via-purple-400 to-pink-400 p-[2px] shadow-2xl shadow-purple-300/50">
-            <div className="overflow-hidden rounded-[22px] bg-white/95 backdrop-blur">
-              {/* รูปภาพขนาดใหญ่ */}
-              {product.imageUrl ? (
-                <div className="relative">
-                  <img
-                    src={product.imageUrl}
-                    alt={product.name}
-                    className="max-h-96 w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-purple-900/40 via-transparent to-transparent" />
-                </div>
-              ) : (
-                <div className="flex h-64 w-full items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 text-sm text-purple-400">
-                  ไม่มีรูปภาพสินค้า
-                </div>
-              )}
+          <div className="grid gap-8 lg:grid-cols-5">
+            {/* คอลัมน์รูปภาพ */}
+            <div className="lg:col-span-2">
+              <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-2xl shadow-black/30 lg:sticky lg:top-8">
+                {product.imageUrl ? (
+                  <div className="relative">
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="aspect-square w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                  </div>
+                ) : (
+                  <div className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-pink-500/20 text-sm text-slate-400">
+                    ไม่มีรูปภาพสินค้า
+                  </div>
+                )}
+              </div>
+            </div>
 
-              <div className="p-8">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-3 py-1 text-xs font-semibold text-white shadow-sm">
-                    รหัสสินค้า (ID): {product.id}
-                  </span>
-                  <p className="bg-gradient-to-r from-emerald-500 to-cyan-600 bg-clip-text text-3xl font-extrabold text-transparent">
-                    ฿{product.price.toLocaleString()}
-                  </p>
-                </div>
+            {/* คอลัมน์ข้อมูล */}
+            <div className="lg:col-span-3">
+              <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-7 shadow-2xl shadow-black/30 sm:p-9">
+                <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3.5 py-1 text-xs font-medium text-fuchsia-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" />
+                  รหัสสินค้า #{product.id}
+                </span>
 
-                <h1 className="bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-3xl font-extrabold text-transparent">
+                <h1 className="mt-4 bg-gradient-to-r from-white via-indigo-200 to-fuchsia-300 bg-clip-text text-3xl font-extrabold leading-tight tracking-tight text-transparent sm:text-4xl">
                   {product.name}
                 </h1>
 
-                <div className="mt-6 rounded-2xl border border-purple-100 bg-gradient-to-br from-indigo-50/70 via-purple-50/70 to-pink-50/70 p-5">
-                  <h2 className="text-sm font-semibold text-purple-600">รายละเอียดสินค้า</h2>
-                  <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-gray-700">
+                <p className="mt-5 inline-block rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-5 py-2 text-2xl font-extrabold text-white shadow-lg shadow-purple-900/40">
+                  ฿{product.price.toLocaleString()}
+                </p>
+
+                <div className="mt-8">
+                  <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">
+                    รายละเอียดสินค้า
+                  </h2>
+                  <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-slate-300">
                     {product.description || 'ไม่มีรายละเอียดเพิ่มเติมสำหรับสินค้านี้'}
                   </p>
                 </div>
 
                 {product.pdfUrl && (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4">
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 text-xs font-bold text-red-600">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-400 text-xs font-bold text-white shadow-md shadow-rose-900/40">
                         PDF
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-gray-800">เอกสารประกอบสินค้า (PDF)</p>
-                        <p className="text-xs text-gray-500">คลิกเพื่อเปิดอ่านหรือดาวน์โหลดไฟล์</p>
+                        <p className="text-sm font-semibold text-white">เอกสารประกอบสินค้า</p>
+                        <p className="text-xs text-slate-400">คลิกเพื่อเปิดอ่านหรือดาวน์โหลดไฟล์</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -140,14 +153,14 @@ export default async function ProductDetailPage({
                         href={product.pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                        className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-purple-900/30 transition hover:brightness-110"
                       >
                         เปิดอ่าน PDF
                       </a>
                       <a
                         href={product.pdfUrl}
                         download
-                        className="rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                        className="rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-transparent hover:bg-gradient-to-r hover:from-purple-500 hover:to-pink-500 hover:text-white"
                       >
                         ดาวน์โหลด
                       </a>
@@ -156,7 +169,7 @@ export default async function ProductDetailPage({
                 )}
 
                 {/* แถบจัดการด้านล่าง */}
-                <div className="mt-8 flex items-center justify-end border-t border-purple-100 pt-6">
+                <div className="mt-8 flex items-center justify-end gap-3 border-t border-white/10 pt-6">
                   <EditProductForm product={product} />
                   <DeleteButton id={product.id} name={product.name} />
                 </div>

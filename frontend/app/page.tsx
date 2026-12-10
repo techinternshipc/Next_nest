@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
+
 
 // 1. แยกส่วนที่ยิง API ออกมาเป็น Component ย่อย
 async function BackendStatus() {
@@ -23,6 +25,14 @@ export default function Home() {
       <Suspense fallback={<p className="mt-4 text-gray-500">กำลังเชื่อมต่อกับ Backend...</p>}>
         <BackendStatus />
       </Suspense>
+<Link
+        href="/products"
+        className="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        ดูรายการสินค้าทั้งหมด →
+      </Link>
     </main>
   );
+
+  
 }

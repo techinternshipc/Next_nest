@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../../lib/fileUrl';
+import EditProductForm from './EditProductForm';
 
 async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,15 +17,9 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex items-center justify-between">
+      <div>
         <Link href="/products" className="text-sm text-blue-600 hover:underline">
           ← กลับหน้ารายการสินค้า
-        </Link>
-        <Link
-          href={`/products/${product.id}/edit`}
-          className="rounded bg-amber-500 px-4 py-1.5 text-sm text-white hover:bg-amber-600"
-        >
-          แก้ไขสินค้า
         </Link>
       </div>
 
@@ -94,6 +89,11 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
           />
         </div>
       )}
+
+      {/* วางฟอร์มแก้ไขสินค้าต่อท้ายในหน้านี้เลย */}
+      <div className="pt-4">
+        <EditProductForm product={product} />
+      </div>
     </div>
   );
 }

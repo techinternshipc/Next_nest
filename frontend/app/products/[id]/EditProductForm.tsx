@@ -93,7 +93,7 @@ export default function EditProductForm({ product }: { product: Product }) {
       });
 
       if (!res.ok) throw new Error('แก้ไขข้อมูลสินค้าไม่สำเร็จ');
-      router.push(`/products/${product.id}`);
+      alert('บันทึกการแก้ไขเรียบร้อย');
       router.refresh();
     } catch (err: any) {
       alert(err.message || 'เกิดข้อผิดพลาด');

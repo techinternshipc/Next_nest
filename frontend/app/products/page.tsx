@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
+import AddproductsForm from './AddproductsForm';
 
 async function ProductList() {
   const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
@@ -52,16 +53,11 @@ async function ProductList() {
 
 export default function ProductsPage() {
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">รายการสินค้าทั้งหมด</h1>
-        <Link
-          href="/products/new"
-          className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          + เพิ่มสินค้าใหม่
-        </Link>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-8 p-6">
+      <h1 className="text-2xl font-bold">จัดการรายการสินค้า</h1>
+
+      {/* วางฟอร์มเพิ่มสินค้าในหน้านี้เลย */}
+      <AddproductsForm />
 
       <Suspense fallback={<div className="py-10 text-center text-gray-500">กำลังโหลดรายการสินค้า...</div>}>
         <ProductList />

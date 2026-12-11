@@ -1,23 +1,41 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  ParseIntPipe,
-  UploadedFile,
-  UseInterceptors,
   BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UploadedFile,
+  UploadedFiles,
+  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { existsSync, mkdirSync } from 'fs';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+
+const storageConfig = diskStorage({
+  destination: './uploads',
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
+  },
+});
+
+const allowedSingleMimes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+];
 
 @Controller('products')
 export class ProductsController {
@@ -26,35 +44,45 @@ export class ProductsController {
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: (req, file, callback) => {
-          const uploadPath = './uploads';
-          if (!existsSync(uploadPath)) {
-            mkdirSync(uploadPath, { recursive: true });
-          }
-          callback(null, uploadPath);
-        },
-        filename: (req, file, callback) => {
-          const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          callback(null, `${uniqueSuffix}${extname(file.originalname)}`);
-        },
-      }),
-      fileFilter: (req, file, callback) => {
-        if (file.mimetype !== 'application/pdf') {
-          return callback(new BadRequestException('รองรับเฉพาะไฟล์ .pdf เท่านั้น'), false);
+      storage: storageConfig,
+      limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB สำหรับรองรับวิดีโอ
+      fileFilter: (req, file, cb) => {
+        if (!allowedSingleMimes.includes(file.mimetype)) {
+          return cb(
+            new BadRequestException('รองรับเฉพาะไฟล์รูปภาพ, PDF และวิดีโอ (MP4/WebM/MOV) เท่านั้น'),
+            false,
+          );
         }
-        callback(null, true);
+        cb(null, true);
       },
-      limits: { fileSize: 10 * 1024 * 1024 }, // จำกัดขนาด 10MB
     }),
   )
-  uploadPdf(@UploadedFile() file: Express.Multer.File) {
+  uploadSingle(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
-      throw new BadRequestException('กรุณาเลือกไฟล์ PDF ที่ต้องการอัปโหลด');
+      throw new BadRequestException('กรุณาเลือกไฟล์ที่ต้องการอัปโหลด');
+    }
+    return { url: `/uploads/${file.filename}` };
+  }
+
+  @Post('upload-multiple')
+  @UseInterceptors(
+    FilesInterceptor('files', 10, {
+      storage: storageConfig,
+      limits: { fileSize: 10 * 1024 * 1024 }, // รูปละไม่เกิน 10 MB สูงสุด 10 รูป
+      fileFilter: (req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return cb(new BadRequestException('อัปโหลดได้เฉพาะไฟล์รูปภาพเท่านั้น'), false);
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  uploadMultiple(@UploadedFiles() files: Express.Multer.File[]) {
+    if (!files || files.length === 0) {
+      throw new BadRequestException('กรุณาเลือกรูปภาพอย่างน้อย 1 รูป');
     }
     return {
-      fileName: file.originalname,
-      pdfUrl: `/uploads/${file.filename}`,
+      urls: files.map((file) => `/uploads/${file.filename}`),
     };
   }
 

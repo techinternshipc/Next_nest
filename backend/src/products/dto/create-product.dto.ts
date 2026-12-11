@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, Min, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, Min, IsOptional, IsArray } from 'class-validator';
 
 export class CreateProductDto {
   @IsString({ message: 'ชื่อสินค้าต้องเป็นข้อความ' })
@@ -18,6 +18,15 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  images?: string[];
+
+  @IsOptional()
   @IsString()
   pdfUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  videoUrl?: string;
 }

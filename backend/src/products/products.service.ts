@@ -10,7 +10,7 @@ export class ProductsService {
   constructor(private prisma: PrismaService) {}
 
   private deleteOldFile(fileUrl?: string | null) {
-    if (!fileUrl) return;
+    if (!fileUrl || fileUrl.startsWith('http')) return;
     const fileName = basename(fileUrl);
     const filePath = join(process.cwd(), 'uploads', fileName);
 
@@ -48,6 +48,25 @@ export class ProductsService {
 
   async update(id: number, updateProductDto: UpdateProductDto) {
     const existing = await this.findOne(id);
+
+    // 1. ลบรูปหน้าปกเก่า (ถ้ามีการเปลี่ยนใหม่)
+    if (
+      updateProductDto.imageUrl &&
+      existing.imageUrl &&
+      updateProductDto.imageUrl !== existing.imageUrl
+    ) {
+      this.deleteOldFile(existing.imageUrl);
+    }
+
+    // 2. ลบรูปย่อยในแกลเลอรีที่ถูกลบออกตอนแก้ไข
+    if (Array.isArray(updateProductDto.images) && Array.isArray(existing.images)) {
+      const oldImages = existing.images as string[];
+      const newImages = updateProductDto.images;
+      const removedImages = oldImages.filter((img) => !newImages.includes(img));
+      removedImages.forEach((img) => this.deleteOldFile(img));
+    }
+
+    // 3. ลบ PDF เก่า (ถ้าเปลี่ยนใหม่)
     if (
       updateProductDto.pdfUrl &&
       existing.pdfUrl &&
@@ -55,6 +74,16 @@ export class ProductsService {
     ) {
       this.deleteOldFile(existing.pdfUrl);
     }
+
+    // 4. ลบวิดีโอเก่า (ถ้าเปลี่ยนใหม่)
+    if (
+      updateProductDto.videoUrl &&
+      existing.videoUrl &&
+      updateProductDto.videoUrl !== existing.videoUrl
+    ) {
+      this.deleteOldFile(existing.videoUrl);
+    }
+
     return this.prisma.product.update({
       where: { id },
       data: updateProductDto,
@@ -63,7 +92,14 @@ export class ProductsService {
 
   async remove(id: number) {
     const existing = await this.findOne(id);
+
+    this.deleteOldFile(existing.imageUrl);
+    if (Array.isArray(existing.images)) {
+      (existing.images as string[]).forEach((img) => this.deleteOldFile(img));
+    }
     this.deleteOldFile(existing.pdfUrl);
+    this.deleteOldFile(existing.videoUrl);
+
     return this.prisma.product.delete({
       where: { id },
     });

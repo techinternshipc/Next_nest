@@ -2,64 +2,81 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getFileUrl } from '@/lib/fileUrl';
 
 interface Product {
   id: number;
   name: string;
   price: number;
-  description?: string;
-  imageUrl?: string;
-  pdfUrl?: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  images?: string[] | null;
+  pdfUrl?: string | null;
+  videoUrl?: string | null;
 }
 
 export default function EditProductForm({ product }: { product: Product }) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.10:40000/api';
 
   const [name, setName] = useState(product.name);
   const [price, setPrice] = useState(String(product.price));
   const [description, setDescription] = useState(product.description || '');
-  const [imageUrl, setImageUrl] = useState(product.imageUrl || '');
+
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string>(product.imageUrl || '');
+  const [existingImages, setExistingImages] = useState<string[]>(
+    Array.isArray(product.images) ? product.images : [],
+  );
+  const [newGalleryFiles, setNewGalleryFiles] = useState<File[]>([]);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const uploadSingle = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`${apiUrl}/products/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) throw new Error('อัปโหลดไฟล์ไม่สำเร็จ');
+    const data = await res.json();
+    return data.url;
+  };
 
-  const handleOpen = () => {
-    setName(product.name);
-    setPrice(String(product.price));
-    setDescription(product.description || '');
-    setImageUrl(product.imageUrl || '');
-    setPdfFile(null);
-    setErrorMsg(null);
-    setIsOpen(true);
+  const uploadMultiple = async (files: File[]): Promise<string[]> => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append('files', f));
+    const res = await fetch(`${apiUrl}/products/upload-multiple`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) throw new Error('อัปโหลดรูปภาพเพิ่มเติมไม่สำเร็จ');
+    const data = await res.json();
+    return data.urls;
+  };
+
+  const handleRemoveExistingImage = (targetUrl: string) => {
+    setExistingImages((prev) => prev.filter((url) => url !== targetUrl));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setErrorMsg(null);
-
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
-
+    setLoading(true);
     try {
-      let nextPdfUrl = product.pdfUrl;
+      let imageUrl = product.imageUrl || undefined;
+      let images = [...existingImages];
+      let pdfUrl = product.pdfUrl || undefined;
+      let videoUrl = product.videoUrl || undefined;
 
-      if (pdfFile) {
-        const formData = new FormData();
-        formData.append('file', pdfFile);
-
-        const uploadRes = await fetch(`${apiUrl}/products/upload`, {
-          method: 'POST',
-          body: formData,
-        });
-
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok) {
-          throw new Error(uploadData.message || 'อัปโหลดไฟล์ PDF ใหม่ไม่สำเร็จ');
-        }
-        nextPdfUrl = uploadData.pdfUrl;
+      if (coverFile) imageUrl = await uploadSingle(coverFile);
+      if (newGalleryFiles.length > 0) {
+        const uploadedUrls = await uploadMultiple(newGalleryFiles);
+        images = [...images, ...uploadedUrls];
       }
+      if (pdfFile) pdfUrl = await uploadSingle(pdfFile);
+      if (videoFile) videoUrl = await uploadSingle(videoFile);
 
       const res = await fetch(`${apiUrl}/products/${product.id}`, {
         method: 'PATCH',
@@ -67,150 +84,140 @@ export default function EditProductForm({ product }: { product: Product }) {
         body: JSON.stringify({
           name,
           price: Number(price),
-          description: description.trim(),
-          imageUrl: imageUrl.trim() || undefined,
-          pdfUrl: nextPdfUrl,
+          description,
+          imageUrl,
+          images,
+          pdfUrl,
+          videoUrl,
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        const message = Array.isArray(data.message)
-          ? data.message.join(', ')
-          : data.message || 'แก้ไขข้อมูลไม่สำเร็จ';
-        throw new Error(message);
-      }
-
-      setIsOpen(false);
+      if (!res.ok) throw new Error('แก้ไขข้อมูลสินค้าไม่สำเร็จ');
+      router.push(`/products/${product.id}`);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+      alert(err.message || 'เกิดข้อผิดพลาด');
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
   };
 
   return (
-    <>
-      <button
-        onClick={handleOpen}
-        className="mr-2 rounded-lg bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-100"
-      >
-        แก้ไขสินค้า
-      </button>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4 rounded-lg border bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-bold">แก้ไขสินค้า #{product.id}</h2>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 text-left">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-900">
-                แก้ไขสินค้า (ID: {product.id})
-              </h2>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                ✕
-              </button>
-            </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium">ชื่อสินค้า</label>
+        <input
+          type="text"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="w-full rounded border px-3 py-2"
+        />
+      </div>
 
-            {errorMsg && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-                {errorMsg}
-              </div>
-            )}
+      <div>
+        <label className="mb-1 block text-sm font-medium">ราคา (บาท)</label>
+        <input
+          type="number"
+          step="0.01"
+          required
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          className="w-full rounded border px-3 py-2"
+        />
+      </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  ชื่อสินค้า <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-amber-500 focus:outline-none"
-                />
-              </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium">รายละเอียดสินค้า</label>
+        <textarea
+          rows={3}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="w-full rounded border px-3 py-2"
+        />
+      </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  ราคา (บาท) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  step="any"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-amber-500 focus:outline-none"
-                />
-              </div>
+      {/* รูปหน้าปก */}
+      <div>
+        <label className="mb-1 block text-sm font-medium">เปลี่ยนรูปหน้าปกสินค้า</label>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0] || null;
+            setCoverFile(f);
+            if (f) setCoverPreview(URL.createObjectURL(f));
+          }}
+          className="w-full text-sm"
+        />
+        {coverPreview && (
+          <img
+            src={getFileUrl(coverPreview)}
+            alt="Cover"
+            className="mt-2 h-32 w-32 rounded border object-cover"
+          />
+        )}
+      </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  ลิงก์รูปภาพ (Image URL)
-                </label>
-                <input
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://example.com/product.jpg"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  เปลี่ยนไฟล์เอกสาร PDF (เลือกเฉพาะเมื่อต้องการเปลี่ยน)
-                </label>
-                {product.pdfUrl && !pdfFile && (
-                  <p className="mb-1 text-xs text-emerald-600">
-                    มีไฟล์แนบเดิมอยู่แล้ว ({product.pdfUrl.split('/').pop()})
-                  </p>
-                )}
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-amber-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-700 hover:file:bg-amber-200"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  รายละเอียดเพิ่มเติม
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+      {/* รูปภาพเพิ่มเติมเดิม + เพิ่มรูปใหม่ */}
+      <div>
+        <label className="mb-1 block text-sm font-medium">รูปภาพเพิ่มเติมในหน้ารายละเอียด</label>
+        {existingImages.length > 0 && (
+          <div className="mb-2 grid grid-cols-4 gap-2">
+            {existingImages.map((url, idx) => (
+              <div key={idx} className="relative">
+                <img src={getFileUrl(url)} alt="" className="h-20 w-full rounded border object-cover" />
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  onClick={() => handleRemoveExistingImage(url)}
+                  className="absolute right-1 top-1 rounded bg-red-600 px-1.5 text-xs text-white"
                 >
-                  ยกเลิก
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50"
-                >
-                  {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
+                  ลบ
                 </button>
               </div>
-            </form>
+            ))}
           </div>
-        </div>
-      )}
-    </>
+        )}
+        <input
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => setNewGalleryFiles(Array.from(e.target.files || []))}
+          className="w-full text-sm"
+        />
+      </div>
+
+      {/* ไฟล์ PDF */}
+      <div>
+        <label className="mb-1 block text-sm font-medium">เปลี่ยนไฟล์ PDF</label>
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+          className="w-full text-sm"
+        />
+      </div>
+
+      {/* ไฟล์วิดีโอ */}
+      <div>
+        <label className="mb-1 block text-sm font-medium">เปลี่ยนวิดีโอสินค้า</label>
+        <input
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime"
+          onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+          className="w-full text-sm"
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full rounded bg-amber-600 py-2 font-medium text-white hover:bg-amber-700 disabled:bg-gray-400"
+      >
+        {loading ? 'กำลังอัปโหลดและบันทึก...' : 'บันทึกการแก้ไข'}
+      </button>
+    </form>
   );
 }

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
 
 async function ProductList() {
-  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.10:40000/api';
+  const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
   let products: any[] = [];
 
   try {

@@ -1,11 +1,8 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../../lib/fileUrl';
 
-export default async function ProductDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.10:40000/api';
 
@@ -31,7 +28,6 @@ export default async function ProductDetailPage({
         </Link>
       </div>
 
-      {/* รูปหน้าปกหลัก */}
       {product.imageUrl && (
         <div>
           <img
@@ -42,7 +38,6 @@ export default async function ProductDetailPage({
         </div>
       )}
 
-      {/* แกลเลอรีรูปภาพเพิ่มเติม (หลายรูป) */}
       {galleryImages.length > 0 && (
         <div>
           <h3 className="mb-2 text-lg font-semibold">รูปภาพเพิ่มเติม ({galleryImages.length} รูป)</h3>
@@ -60,7 +55,6 @@ export default async function ProductDetailPage({
         </div>
       )}
 
-      {/* ข้อมูลสินค้า */}
       <div className="rounded-lg border bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold">{product.name}</h1>
         <p className="mt-2 text-xl font-bold text-blue-600">
@@ -68,7 +62,6 @@ export default async function ProductDetailPage({
         </p>
         <p className="mt-4 whitespace-pre-line text-gray-700">{product.description}</p>
 
-        {/* เอกสาร PDF */}
         {product.pdfUrl && (
           <div className="mt-6 flex gap-3 border-t pt-4">
             <a
@@ -90,7 +83,6 @@ export default async function ProductDetailPage({
         )}
       </div>
 
-      {/* วิดีโอสินค้า */}
       {product.videoUrl && (
         <div className="rounded-lg border bg-white p-6 shadow-sm">
           <h3 className="mb-3 text-lg font-semibold">วิดีโอแนะนำสินค้า</h3>
@@ -103,5 +95,17 @@ export default async function ProductDetailPage({
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="p-6 text-center text-gray-500">กำลังโหลดรายละเอียดสินค้า...</div>}>
+      <ProductDetailContent params={params} />
+    </Suspense>
   );
 }

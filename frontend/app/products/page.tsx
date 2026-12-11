@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
 
-export const dynamic = 'force-dynamic';
-
 export default async function ProductsPage() {
   const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.10:40000/api';
   let products: any[] = [];

@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { getFileUrl } from '../../../lib/fileUrl';
 
-export const dynamic = 'force-dynamic';
-
 export default async function ProductDetailPage({
   params,
 }: {

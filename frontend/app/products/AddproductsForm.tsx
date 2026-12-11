@@ -32,15 +32,8 @@ export default function AddproductsForm() {
   };
 
   const uploadMultiple = async (files: File[]): Promise<string[]> => {
-    const formData = new FormData();
-    files.forEach((f) => formData.append('files', f));
-    const res = await fetch(`${getApiUrl()}/products/upload-multiple`, {
-      method: 'POST',
-      body: formData,
-    });
-    if (!res.ok) throw new Error('อัปโหลดรูปภาพเพิ่มเติมไม่สำเร็จ');
-    const data = await res.json();
-    return data.urls;
+    const uploadPromises = files.map((file) => uploadSingle(file));
+    return Promise.all(uploadPromises);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

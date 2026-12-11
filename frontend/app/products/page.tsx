@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
 import AddproductsForm from './AddproductsForm';
+import DeleteButton from './DeleteButton';
 
 async function ProductList() {
   const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
@@ -36,13 +37,14 @@ async function ProductList() {
               {Number(product.price).toLocaleString()} บาท
             </p>
 
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex items-center gap-2">
               <Link
                 href={`/products/${product.id}`}
-                className="flex-1 rounded bg-gray-800 py-1.5 text-center text-sm text-white hover:bg-gray-900"
+                className="flex-1 rounded bg-gray-800 py-1.5 text-center text-xs font-medium text-white hover:bg-gray-900"
               >
                 ดูรายละเอียด
               </Link>
+              <DeleteButton id={product.id} name={product.name} />
             </div>
           </div>
         </div>
@@ -53,11 +55,11 @@ async function ProductList() {
 
 export default function ProductsPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6">
-      <h1 className="text-2xl font-bold">จัดการรายการสินค้า</h1>
-
-      {/* วางฟอร์มเพิ่มสินค้าในหน้านี้เลย */}
-      <AddproductsForm />
+    <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">รายการสินค้าทั้งหมด</h1>
+        <AddproductsForm />
+      </div>
 
       <Suspense fallback={<div className="py-10 text-center text-gray-500">กำลังโหลดรายการสินค้า...</div>}>
         <ProductList />

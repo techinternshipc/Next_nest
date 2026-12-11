@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getApiUrl } from '../../lib/fileUrl';
 
 interface DeleteButtonProps {
   id: number;
@@ -13,16 +14,13 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
-    // 1. ถามยืนยันก่อนลบเพื่อป้องกันการกดพลาด
     const confirmed = window.confirm(`ต้องการลบสินค้า "${name}" (ID: ${id}) ใช่หรือไม่?`);
     if (!confirmed) return;
 
     setIsDeleting(true);
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
 
     try {
-      // 2. ยิงคำสั่ง DELETE ไปที่ NestJS
-      const res = await fetch(`${apiUrl}/products/${id}`, {
+      const res = await fetch(`${getApiUrl()}/products/${id}`, {
         method: 'DELETE',
       });
 
@@ -30,9 +28,8 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
         throw new Error(`ลบไม่สำเร็จ (Status: ${res.status})`);
       }
 
-      // 3. สั่งให้ Next.js โหลดข้อมูล Server Component ใหม่ (การ์ดที่ถูกลบจะหายไปทันที)
-      router.refresh();
       router.push('/products');
+      router.refresh();
     } catch (err) {
       console.error('Delete error:', err);
       alert('เกิดข้อผิดพลาดในการลบสินค้า กรุณาลองใหม่อีกครั้ง');

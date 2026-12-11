@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../../lib/fileUrl';
 import EditProductForm from './EditProductForm';
+import DeleteButton from '../DeleteButton';
 
 async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,10 +18,14 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div>
+      <div className="flex items-center justify-between">
         <Link href="/products" className="text-sm text-blue-600 hover:underline">
           ← กลับหน้ารายการสินค้า
         </Link>
+        <div className="flex items-center gap-2">
+          <EditProductForm product={product} />
+          <DeleteButton id={product.id} name={product.name} />
+        </div>
       </div>
 
       {product.imageUrl && (
@@ -89,11 +94,6 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
           />
         </div>
       )}
-
-      {/* วางฟอร์มแก้ไขสินค้าต่อท้ายในหน้านี้เลย */}
-      <div className="pt-4">
-        <EditProductForm product={product} />
-      </div>
     </div>
   );
 }

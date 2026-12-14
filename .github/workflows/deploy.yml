@@ -1,0 +1,17 @@
+name: Auto Deploy My-Web
+
+on:
+  push:
+    branches:
+      - main # ทำงานอัตโนมัติทุกครั้งที่มีการ push ขึ้น branch main
+
+jobs:
+  deploy:
+    runs-on: self-hosted # สั่งให้รันบนเครื่อง Ubuntu Server ที่ติดตั้ง Runner ไว้
+
+    steps:
+      - name: Pull latest code and rebuild Docker containers
+        run: |
+          cd /home/dev_intern01/my-web
+          git pull origin main
+          docker compose up -d --build

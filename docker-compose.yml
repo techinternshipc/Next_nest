@@ -46,7 +46,7 @@ services:
       - backend
     restart: unless-stopped
 
-minio:
+  minio:
     image: minio/minio:latest
     container_name: my-web-minio
     restart: unless-stopped

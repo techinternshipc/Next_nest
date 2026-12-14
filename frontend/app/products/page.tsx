@@ -66,7 +66,7 @@ async function ProductList() {
         {products.map((product) => (
           <div
             key={product.id}
-            className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:border-fuchsia-400/40 hover:shadow-[0_20px_60px_-15px_rgba(168,85,247,0.55)]"
+            className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:border-fuchsia-400/40 hover:shadow-[0_20px_60px_-15px_rgba(168,85,247,0.55)]"
           >
             {/* รูปหน้าปก */}
             <div className="relative h-52 overflow-hidden">
@@ -100,13 +100,18 @@ async function ProductList() {
               </h2>
 
               <div className="mt-auto flex items-center gap-2 pt-5">
+                {/* after:absolute after:inset-0 ขยายพื้นที่ลิงก์ให้คลิกได้ทั้งการ์ด */}
                 <Link
                   href={`/products/${product.id}`}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 py-2 text-center text-sm font-semibold text-white shadow-md shadow-purple-900/30 transition hover:brightness-110"
+                  className="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 py-2 text-center text-sm font-semibold text-white shadow-md shadow-purple-900/30 transition after:absolute after:inset-0 group-hover:brightness-110"
                 >
                   ดูรายละเอียด →
                 </Link>
-                <DeleteButton id={product.id} name={product.name} />
+
+                {/* relative z-10 ยกปุ่มลบให้อยู่เหนือพื้นที่คลิกของการ์ด */}
+                <div className="relative z-10">
+                  <DeleteButton id={product.id} name={product.name} />
+                </div>
               </div>
             </div>
           </div>

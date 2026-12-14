@@ -11,13 +11,9 @@ function ProductSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-3xl border border-white/10 bg-white/5">
           <div className="h-52 animate-pulse bg-gradient-to-br from-white/10 to-white/5" />
-          <div className="space-y-3 p-5">
-            <div className="h-4 w-2/3 animate-pulse rounded-full bg-white/10" />
-            <div className="h-5 w-1/3 animate-pulse rounded-full bg-white/10" />
-            <div className="flex gap-2 pt-3">
-              <div className="h-9 flex-1 animate-pulse rounded-xl bg-white/10" />
-              <div className="h-9 w-16 animate-pulse rounded-xl bg-white/10" />
-            </div>
+          <div className="flex items-center justify-between gap-3 p-5">
+            <div className="h-5 w-2/3 animate-pulse rounded-full bg-white/10" />
+            <div className="h-9 w-16 animate-pulse rounded-xl bg-white/10" />
           </div>
         </div>
       ))}
@@ -68,8 +64,15 @@ async function ProductList() {
             key={product.id}
             className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:border-fuchsia-400/40 hover:shadow-[0_20px_60px_-15px_rgba(168,85,247,0.55)]"
           >
-            {/* รูปหน้าปก (pointer-events-none เพื่อให้คลิกทะลุไปโดนลิงก์ของการ์ดได้) */}
-            <div className="pointer-events-none relative h-52 overflow-hidden">
+            {/* ลิงก์โปร่งใสคลุมทั้งการ์ด (z-10 อยู่เหนือรูปและข้อความทั้งหมด) */}
+            <Link
+              href={`/products/${product.id}`}
+              aria-label={`ดูรายละเอียด ${product.name}`}
+              className="absolute inset-0 z-10"
+            />
+
+            {/* รูปหน้าปก */}
+            <div className="relative h-52 overflow-hidden">
               {product.imageUrl ? (
                 <img
                   src={getFileUrl(product.imageUrl)}
@@ -94,24 +97,15 @@ async function ProductList() {
               </span>
             </div>
 
-            <div className="flex flex-1 flex-col p-5">
+            {/* ส่วนชื่อสินค้าและปุ่มลบ */}
+            <div className="flex flex-1 items-center justify-between gap-3 p-5">
               <h2 className="line-clamp-1 text-lg font-semibold text-white transition group-hover:text-fuchsia-200">
                 {product.name}
               </h2>
 
-              <div className="mt-auto flex items-center gap-2 pt-5">
-                {/* after:absolute after:inset-0 ขยายพื้นที่ลิงก์ให้คลิกได้ทั้งการ์ด */}
-                <Link
-                  href={`/products/${product.id}`}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 py-2 text-center text-sm font-semibold text-white shadow-md shadow-purple-900/30 transition after:absolute after:inset-0 group-hover:brightness-110"
-                >
-                  ดูรายละเอียด
-                </Link>
-
-                {/* relative z-10 ยกปุ่มลบให้อยู่เหนือพื้นที่คลิกของการ์ด */}
-                <div className="relative z-10">
-                  <DeleteButton id={product.id} name={product.name} />
-                </div>
+              {/* z-20 ยกปุ่มลบให้อยู่เหนือลิงก์ทั้งการ์ด */}
+              <div className="relative z-20 shrink-0">
+                <DeleteButton id={product.id} name={product.name} />
               </div>
             </div>
           </div>

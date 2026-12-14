@@ -105,7 +105,7 @@ async function ProductList() {
                   href={`/products/${product.id}`}
                   className="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 py-2 text-center text-sm font-semibold text-white shadow-md shadow-purple-900/30 transition after:absolute after:inset-0 group-hover:brightness-110"
                 >
-                  ดูรายละเอียด →
+                  ดูรายละเอียด 
                 </Link>
 
                 {/* relative z-10 ยกปุ่มลบให้อยู่เหนือพื้นที่คลิกของการ์ด */}

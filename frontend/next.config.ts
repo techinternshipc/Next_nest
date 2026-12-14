@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         source: "/uploads/:path*",
         destination: "http://backend:3001/uploads/:path*",
       },
+      {
+        source: '/minio/:path*',
+        destination: 'http://minio:9000/:path*',
+      },
     ];
   },
 };

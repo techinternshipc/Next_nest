@@ -30,6 +30,8 @@ services:
     depends_on:
       mysql-db:
         condition: service_healthy
+      minio:
+        condition: service_started
     env_file:
       - .env
       - ./backend/.env # คงบรรทัดนี้ไว้ถ้าของเดิมคุณใช้อยู่

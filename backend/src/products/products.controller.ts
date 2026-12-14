@@ -13,19 +13,11 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { memoryStorage } from 'multer';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-
-const storageConfig = diskStorage({
-  destination: './uploads',
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
-  },
-});
+import { StorageService } from '../storage/storage.service';
 
 const allowedSingleMimes = [
   'image/jpeg',
@@ -39,12 +31,15 @@ const allowedSingleMimes = [
 
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(
+    private readonly productsService: ProductsService,
+    private readonly storageService: StorageService,
+  ) {}
 
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: storageConfig,
+      storage: memoryStorage(),
       limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB สำหรับรองรับวิดีโอ
       fileFilter: (req, file, cb) => {
         if (!allowedSingleMimes.includes(file.mimetype)) {
@@ -57,17 +52,24 @@ export class ProductsController {
       },
     }),
   )
-  uploadSingle(@UploadedFile() file: Express.Multer.File) {
+  async uploadSingle(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('กรุณาเลือกไฟล์ที่ต้องการอัปโหลด');
     }
-    return { url: `/uploads/${file.filename}` };
+
+    // แยกโฟลเดอร์ย่อยใน MinIO Bucket ตามประเภทไฟล์
+    let folder = 'images';
+    if (file.mimetype === 'application/pdf') folder = 'docs';
+    else if (file.mimetype.startsWith('video/')) folder = 'videos';
+
+    const url = await this.storageService.uploadFile(file, folder);
+    return { url };
   }
 
   @Post('upload-multiple')
   @UseInterceptors(
     FilesInterceptor('files', 10, {
-      storage: storageConfig,
+      storage: memoryStorage(),
       limits: { fileSize: 10 * 1024 * 1024 }, // รูปละไม่เกิน 10 MB สูงสุด 10 รูป
       fileFilter: (req, file, cb) => {
         if (!file.mimetype.startsWith('image/')) {
@@ -77,13 +79,16 @@ export class ProductsController {
       },
     }),
   )
-  uploadMultiple(@UploadedFiles() files: Express.Multer.File[]) {
+  async uploadMultiple(@UploadedFiles() files: Express.Multer.File[]) {
     if (!files || files.length === 0) {
       throw new BadRequestException('กรุณาเลือกรูปภาพอย่างน้อย 1 รูป');
     }
-    return {
-      urls: files.map((file) => `/uploads/${file.filename}`),
-    };
+
+    const urls = await Promise.all(
+      files.map((file) => this.storageService.uploadFile(file, 'gallery')),
+    );
+
+    return { urls };
   }
 
   @Post()

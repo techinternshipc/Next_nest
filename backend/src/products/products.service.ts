@@ -2,24 +2,36 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from '../prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { join, basename } from 'path';
 import { existsSync, unlinkSync } from 'fs';
 
 @Injectable()
 export class ProductsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private storageService: StorageService,
+  ) {}
 
-  private deleteOldFile(fileUrl?: string | null) {
-    if (!fileUrl || fileUrl.startsWith('http')) return;
+  private async deleteOldFile(fileUrl?: string | null) {
+    if (!fileUrl) return;
+
+    // 1. กรณีเป็นไฟล์ที่เก็บอยู่บน MinIO / S3 (ขึ้นต้นด้วย http)
+    if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
+      await this.storageService.deleteFileByUrl(fileUrl);
+      return;
+    }
+
+    // 2. กรณีเป็นไฟล์เก่าที่เคยเก็บในโฟลเดอร์ ./uploads บน Disk (Backward Compatible)
     const fileName = basename(fileUrl);
     const filePath = join(process.cwd(), 'uploads', fileName);
 
     if (existsSync(filePath)) {
       try {
         unlinkSync(filePath);
-        console.log('ลบไฟล์สำเร็จ:', filePath);
+        console.log('ลบไฟล์เก่าจาก Disk สำเร็จ:', filePath);
       } catch (err) {
-        console.error('Failed to delete old file:', err);
+        console.error('Failed to delete old file from disk:', err);
       }
     }
   }
@@ -55,7 +67,7 @@ export class ProductsService {
       existing.imageUrl &&
       updateProductDto.imageUrl !== existing.imageUrl
     ) {
-      this.deleteOldFile(existing.imageUrl);
+      await this.deleteOldFile(existing.imageUrl);
     }
 
     // 2. ลบรูปย่อยในแกลเลอรีที่ถูกลบออกตอนแก้ไข
@@ -63,7 +75,7 @@ export class ProductsService {
       const oldImages = existing.images as string[];
       const newImages = updateProductDto.images;
       const removedImages = oldImages.filter((img) => !newImages.includes(img));
-      removedImages.forEach((img) => this.deleteOldFile(img));
+      await Promise.all(removedImages.map((img) => this.deleteOldFile(img)));
     }
 
     // 3. ลบ PDF เก่า (ถ้าเปลี่ยนใหม่)
@@ -72,7 +84,7 @@ export class ProductsService {
       existing.pdfUrl &&
       updateProductDto.pdfUrl !== existing.pdfUrl
     ) {
-      this.deleteOldFile(existing.pdfUrl);
+      await this.deleteOldFile(existing.pdfUrl);
     }
 
     // 4. ลบวิดีโอเก่า (ถ้าเปลี่ยนใหม่)
@@ -81,7 +93,7 @@ export class ProductsService {
       existing.videoUrl &&
       updateProductDto.videoUrl !== existing.videoUrl
     ) {
-      this.deleteOldFile(existing.videoUrl);
+      await this.deleteOldFile(existing.videoUrl);
     }
 
     return this.prisma.product.update({
@@ -93,12 +105,14 @@ export class ProductsService {
   async remove(id: number) {
     const existing = await this.findOne(id);
 
-    this.deleteOldFile(existing.imageUrl);
+    await this.deleteOldFile(existing.imageUrl);
     if (Array.isArray(existing.images)) {
-      (existing.images as string[]).forEach((img) => this.deleteOldFile(img));
+      await Promise.all(
+        (existing.images as string[]).map((img) => this.deleteOldFile(img)),
+      );
     }
-    this.deleteOldFile(existing.pdfUrl);
-    this.deleteOldFile(existing.videoUrl);
+    await this.deleteOldFile(existing.pdfUrl);
+    await this.deleteOldFile(existing.videoUrl);
 
     return this.prisma.product.delete({
       where: { id },

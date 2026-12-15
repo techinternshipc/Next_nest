@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getFileUrl } from '../../../lib/fileUrl';
 import EditProductForm from './EditProductForm';
 import DeleteButton from '../DeleteButton';
+import AdminOnly from '../AdminOnly';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
 function DetailSkeleton() {
@@ -62,10 +63,12 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
         >
           ← กลับหน้ารายการสินค้า
         </Link>
-        <div className="flex items-center gap-2">
-          <EditProductForm product={product} />
-          <DeleteButton id={product.id} name={product.name} />
-        </div>
+        <AdminOnly>
+  <div className="flex items-center gap-2">
+    <EditProductForm product={product} />
+    <DeleteButton id={product.id} name={product.name} />
+  </div>
+</AdminOnly>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">

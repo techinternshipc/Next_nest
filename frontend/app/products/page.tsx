@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
 import AddproductsForm from './AddproductsForm';
 import DeleteButton from './DeleteButton';
+import AdminOnly from './AdminOnly';
+import AuthStatusBar from './AuthStatusBar';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
 function ProductSkeleton() {
@@ -23,7 +25,12 @@ function ProductSkeleton() {
 
 /* ---------- รายการสินค้า ---------- */
 async function ProductList() {
-  const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
+  // รองรับทั้ง Docker Server (INTERNAL_API_URL) และ Local Windows (NEXT_PUBLIC_API_URL)
+  const apiUrl =
+    process.env.INTERNAL_API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:3001/api';
+
   let products: any[] = [];
 
   try {
@@ -41,7 +48,7 @@ async function ProductList() {
         </div>
         <p className="text-lg font-semibold text-white">ยังไม่มีสินค้าในระบบ</p>
         <p className="mt-1 text-sm text-slate-400">
-          กดปุ่ม &quot;+ เพิ่มสินค้าใหม่&quot; ด้านบนเพื่อเริ่มต้นได้เลยครับ
+          เข้าสู่ระบบ Admin แล้วกดปุ่ม &quot;+ เพิ่มสินค้าใหม่&quot; ด้านบนเพื่อเริ่มต้นได้เลยครับ
         </p>
       </div>
     );
@@ -64,14 +71,12 @@ async function ProductList() {
             key={product.id}
             className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:border-fuchsia-400/40 hover:shadow-[0_20px_60px_-15px_rgba(168,85,247,0.55)]"
           >
-            {/* ลิงก์โปร่งใสคลุมทั้งการ์ด (z-10 อยู่เหนือรูปและข้อความทั้งหมด) */}
             <Link
               href={`/products/${product.id}`}
               aria-label={`ดูรายละเอียด ${product.name}`}
               className="absolute inset-0 z-10"
             />
 
-            {/* รูปหน้าปก */}
             <div className="relative h-52 overflow-hidden">
               {product.imageUrl ? (
                 <img
@@ -85,7 +90,6 @@ async function ProductList() {
                 </div>
               )}
 
-              {/* ไล่เฉดมืดด้านล่างรูป */}
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
 
               <span className="absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
@@ -97,16 +101,17 @@ async function ProductList() {
               </span>
             </div>
 
-            {/* ส่วนชื่อสินค้าและปุ่มลบ */}
             <div className="flex flex-1 items-center justify-between gap-3 p-5">
               <h2 className="line-clamp-1 text-lg font-semibold text-white transition group-hover:text-fuchsia-200">
                 {product.name}
               </h2>
 
-              {/* z-20 ยกปุ่มลบให้อยู่เหนือลิงก์ทั้งการ์ด */}
-              <div className="relative z-20 shrink-0">
-                <DeleteButton id={product.id} name={product.name} />
-              </div>
+              {/* แสดงปุ่มลบเฉพาะ ADMIN */}
+              <AdminOnly>
+                <div className="relative z-20 shrink-0">
+                  <DeleteButton id={product.id} name={product.name} />
+                </div>
+              </AdminOnly>
             </div>
           </div>
         ))}
@@ -119,7 +124,6 @@ async function ProductList() {
 export default function ProductsPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
-      {/* พื้นหลัง mesh gradient + เส้นตาราง */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-indigo-600/40 blur-[120px]" />
         <div className="absolute -right-32 top-20 h-[30rem] w-[30rem] rounded-full bg-fuchsia-600/30 blur-[130px]" />
@@ -129,17 +133,23 @@ export default function ProductsPage() {
 
       <div className="relative mx-auto max-w-6xl px-6 py-10 sm:px-8">
         {/* Top bar */}
-        <div className="mb-12 flex items-center justify-between">
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/"
             className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 backdrop-blur transition hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
             ← กลับหน้าแรก
           </Link>
-          <AddproductsForm />
+
+          <div className="flex items-center gap-3">
+            {/* แสดงปุ่มเพิ่มสินค้าเฉพาะ ADMIN */}
+            <AdminOnly>
+              <AddproductsForm />
+            </AdminOnly>
+            <AuthStatusBar />
+          </div>
         </div>
 
-        {/* Hero header แสดงทันทีโดยไม่ต้องรอ API */}
         <header className="mb-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3.5 py-1 text-xs font-medium text-fuchsia-200">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-fuchsia-400" />

@@ -38,30 +38,42 @@ export class StorageService implements OnModuleInit {
     try {
       await this.s3Client.send(new HeadBucketCommand({ Bucket: this.bucketName }));
       this.logger.log(`Bucket "${this.bucketName}" is ready.`);
-    } catch {
-      this.logger.log(`Creating bucket "${this.bucketName}"...`);
-      await this.s3Client.send(new CreateBucketCommand({ Bucket: this.bucketName }));
+    } catch (headErr: any) {
+      // กรณีเชื่อมต่อ MinIO ไม่ได้เลย (เช่น รัน Local บน Windows โดยไม่เปิด MinIO)
+      if (headErr?.code === 'ENOTFOUND' || headErr?.code === 'ECONNREFUSED') {
+        this.logger.warn(
+          `MinIO/S3 is unreachable (${headErr.code}). Skipping bucket check — API will run without file upload.`,
+        );
+        return;
+      }
 
-      // ตั้ง Policy ให้หน้าเว็บเปิดดูรูปภาพ/PDF/วิดีโอได้ (Public Read-Only)
-      const publicPolicy = {
-        Version: '2012-10-17',
-        Statement: [
-          {
-            Effect: 'Allow',
-            Principal: { AWS: ['*'] },
-            Action: ['s3:GetObject'],
-            Resource: [`arn:aws:s3:::${this.bucketName}/*`],
-          },
-        ],
-      };
+      // กรณีเชื่อมต่อ MinIO ได้ แต่ยังไม่มี Bucket ให้สร้างใหม่ตามปกติ (ทำงานบน Server)
+      try {
+        this.logger.log(`Creating bucket "${this.bucketName}"...`);
+        await this.s3Client.send(new CreateBucketCommand({ Bucket: this.bucketName }));
 
-      await this.s3Client.send(
-        new PutBucketPolicyCommand({
-          Bucket: this.bucketName,
-          Policy: JSON.stringify(publicPolicy),
-        }),
-      );
-      this.logger.log(`Bucket "${this.bucketName}" created with public read policy.`);
+        const publicPolicy = {
+          Version: '2012-10-17',
+          Statement: [
+            {
+              Effect: 'Allow',
+              Principal: { AWS: ['*'] },
+              Action: ['s3:GetObject'],
+              Resource: [`arn:aws:s3:::${this.bucketName}/*`],
+            },
+          ],
+        };
+
+        await this.s3Client.send(
+          new PutBucketPolicyCommand({
+            Bucket: this.bucketName,
+            Policy: JSON.stringify(publicPolicy),
+          }),
+        );
+        this.logger.log(`Bucket "${this.bucketName}" created with public read policy.`);
+      } catch (createErr: any) {
+        this.logger.warn(`Failed to initialize S3 bucket: ${createErr.message}`);
+      }
     }
   }
 

@@ -29,6 +29,8 @@ export default function AddproductsForm() {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const token = localStorage.getItem('token');
+
   // ใช้ portal ได้เฉพาะฝั่ง client หลัง mount แล้ว
   useEffect(() => {
     setMounted(true);
@@ -67,7 +69,9 @@ export default function AddproductsForm() {
 
       const res = await fetch(`${getApiUrl()}/products`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+         },
         body: JSON.stringify({
           name,
           price: Number(price),

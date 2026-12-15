@@ -51,16 +51,22 @@ export default function EditProductForm({ product }: { product: Product }) {
   }, []);
 
   const uploadSingle = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const res = await fetch(`${getApiUrl()}/products/upload`, {
-      method: 'POST',
-      body: formData,
-    });
-    if (!res.ok) throw new Error('อัปโหลดไฟล์ไม่สำเร็จ');
-    const data = await res.json();
-    return data.url;
-  };
+  const token = localStorage.getItem('token');
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const res = await fetch(`${getApiUrl()}/products/upload`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!res.ok) throw new Error('อัปโหลดไฟล์ไม่สำเร็จ');
+  const data = await res.json();
+  return data.url;
+};
 
   const uploadMultiple = async (files: File[]): Promise<string[]> => {
     const uploadPromises = files.map((file) => uploadSingle(file));
@@ -72,9 +78,10 @@ export default function EditProductForm({ product }: { product: Product }) {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
+  e.preventDefault();
+  setLoading(true);
+  try {
+    const token = localStorage.getItem('token');
       let imageUrl = product.imageUrl || undefined;
       let images = [...existingImages];
       let pdfUrl = product.pdfUrl || undefined;

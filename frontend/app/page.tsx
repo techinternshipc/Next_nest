@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import NavbarAuth from './NavbarAuth';
 
 // 1. ส่วนเช็กสถานะการเชื่อมต่อ Backend (ทำงานผ่าน Suspense)
 async function BackendStatus() {
@@ -110,22 +111,7 @@ export default function Home() {
                 />
               </svg>
             </button>
-
-            {/* Login (แทนตำแหน่งปุ่ม Get started) */}
-            <Link
-              href="/login"
-              className="rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-900/40 transition hover:-translate-y-0.5 hover:brightness-110"
-            >
-              Login
-            </Link>
-
-            {/* Register (แทนตำแหน่งปุ่ม Download app) */}
-            <Link
-              href="/register"
-              className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-slate-100"
-            >
-              Register
-            </Link>
+            <NavbarAuth />
           </div>
         </nav>
       </header>

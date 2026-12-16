@@ -33,6 +33,7 @@ export default function NavbarAuth() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
+    window.dispatchEvent(new Event('auth-change'));
     router.refresh();
   };
 

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import NavbarAuth from './NavbarAuth';
+import HeroActions from './HeroAction';
 
 // 1. ส่วนเช็กสถานะการเชื่อมต่อ Backend (ทำงานผ่าน Suspense)
 async function BackendStatus() {
@@ -148,19 +149,8 @@ export default function Home() {
 
             {/* ปุ่มคู่ทรงแคปซูลตามแบบในภาพ */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/login"
-                className="rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-purple-900/40 transition hover:-translate-y-0.5 hover:shadow-purple-500/40 hover:brightness-110"
-              >
-                Login
-              </Link>
-
-              <Link
-                href="/register"
-                className="rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100"
-              >
-                Register
-              </Link>
+              {/* ปุ่มคู่ทรงแคปซูล (ซ่อน Login/Register อัตโนมัติเมื่อล็อกอินแล้ว) */}
+                <HeroActions />
             </div>
           </div>
 

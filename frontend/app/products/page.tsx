@@ -138,7 +138,7 @@ export default function ProductsPage() {
             href="/"
             className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 backdrop-blur transition hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
-            ← กลับหน้าแรก
+            กลับหน้าแรก
           </Link>
 
           <div className="flex items-center gap-3">

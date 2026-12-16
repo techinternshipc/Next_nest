@@ -76,7 +76,6 @@ export default function Home() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-900/40 transition hover:-translate-y-0.5 hover:shadow-purple-500/40 hover:brightness-110"
             >
               <span>ดูรายการสินค้าทั้งหมด</span>
-              <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

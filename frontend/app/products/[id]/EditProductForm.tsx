@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { getApiUrl, getFileUrl } from '../../../lib/fileUrl';
+import { getFileUrl } from '@/lib/fileUrl';
+import { fetchWithAuth } from '@/lib/api';
 
 interface Product {
   id: number;
@@ -55,11 +56,8 @@ export default function EditProductForm({ product }: { product: Product }) {
   const formData = new FormData();
   formData.append('file', file);
 
-  const res = await fetch(`${getApiUrl()}/products/upload`, {
+  const res = await fetchWithAuth(`/products/upload`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     body: formData,
   });
 
@@ -95,11 +93,8 @@ export default function EditProductForm({ product }: { product: Product }) {
       if (pdfFile) pdfUrl = await uploadSingle(pdfFile);
       if (videoFile) videoUrl = await uploadSingle(videoFile);
 
-      const res = await fetch(`${getApiUrl()}/products/${product.id}`, {
+      const res = await fetchWithAuth(`/products/${product.id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' ,
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           name,
           price: Number(price),

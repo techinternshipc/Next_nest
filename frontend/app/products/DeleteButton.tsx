@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getApiUrl } from '../../lib/fileUrl';
+import { fetchWithAuth } from '@/lib/api';
 
 interface DeleteButtonProps {
   id: number;
@@ -20,7 +20,7 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
     setIsDeleting(true);
 
     try {
-      const res = await fetch(`${getApiUrl()}/products/${id}`, {
+      const res = await fetchWithAuth(`/products/${id}`, {
         method: 'DELETE',
       });
 

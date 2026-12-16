@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { getApiUrl, getFileUrl } from '../../lib/fileUrl';
+import { getFileUrl } from '@/lib/fileUrl';
+import { fetchWithAuth } from '@/lib/api';
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-fuchsia-400/60 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30';
@@ -37,15 +38,11 @@ export default function AddproductsForm() {
   }, []);
 
   const uploadSingle = async (file: File): Promise<string> => {
-  const token = localStorage.getItem('token');
   const formData = new FormData();
   formData.append('file', file);
 
-  const res = await fetch(`${getApiUrl()}/products/upload`, {
+  const res = await fetchWithAuth(`/products/upload`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     body: formData,
   });
 
@@ -74,11 +71,8 @@ export default function AddproductsForm() {
       if (pdfFile) pdfUrl = await uploadSingle(pdfFile);
       if (videoFile) videoUrl = await uploadSingle(videoFile);
 
-      const res = await fetch(`${getApiUrl()}/products`, {
+      const res = await fetchWithAuth(`/products`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-         },
         body: JSON.stringify({
           name,
           price: Number(price),

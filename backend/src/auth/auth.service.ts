@@ -10,7 +10,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async register(email: string, pass: string, name?: string, role: 'USER' | 'ADMIN' = 'USER') {
+  async register(email: string, pass: string, name?: string) {
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       throw new ConflictException('อีเมลนี้ถูกใช้งานแล้ว');
@@ -18,7 +18,7 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(pass, 10);
     const user = await this.prisma.user.create({
-      data: { email, password: hashedPassword, name, role },
+      data: { email, password: hashedPassword, name, role: 'USER' },
     });
 
     return { id: user.id, email: user.email, name: user.name, role: user.role };

@@ -460,7 +460,7 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} {data.hero.name}
+            © 2026 {data.hero.name}
           </p>
         </div>
       </footer>

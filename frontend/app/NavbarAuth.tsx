@@ -3,12 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-
-interface UserInfo {
-  email: string;
-  name?: string;
-  role?: string;
-}
+import { clearAuth, getStoredUser } from '@/lib/auth';
+import type { UserInfo } from '@/lib/types';
 
 export default function NavbarAuth() {
   const router = useRouter();
@@ -17,23 +13,12 @@ export default function NavbarAuth() {
 
   useEffect(() => {
     setMounted(true);
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-
-    if (token && savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('user');
-      }
-    }
+    setUser(getStoredUser());
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearAuth();
     setUser(null);
-    window.dispatchEvent(new Event('auth-change'));
     router.refresh();
   };
 
@@ -42,24 +27,25 @@ export default function NavbarAuth() {
     return <div className="h-10 w-40" />;
   }
 
-  // ✅ กรณีล็อกอินแล้ว: เอาปุ่ม Login ออก โชว์อีเมล + เปลี่ยนปุ่มเป็น Logout
+  // กรณีล็อกอินแล้ว: เอาปุ่ม Login ออก โชว์อีเมล + เปลี่ยนปุ่มเป็น Logout
   if (user) {
     return (
       <div className="flex items-center gap-2.5 sm:gap-3">
-        {/* แสดงชื่ออีเมล */}
         <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs sm:text-sm">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span className="max-w-[140px] truncate font-medium text-slate-200 sm:max-w-[220px]">
             {user.email}
           </span>
           {user.role === 'ADMIN' && (
-            <Link href="/admin" className="hidden rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300 sm:inline-block">
+            <Link
+              href="/admin"
+              className="hidden rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300 sm:inline-block"
+            >
               ADMIN
             </Link>
           )}
         </div>
 
-        {/* ปุ่ม Logout (แทนตำแหน่ง Register) */}
         <button
           type="button"
           onClick={handleLogout}
@@ -71,7 +57,7 @@ export default function NavbarAuth() {
     );
   }
 
-  // กรณียังไม่ได้ล็อกอิน: แสดงปุ่ม Login และ Register ตามเดิม
+  // กรณียังไม่ได้ล็อกอิน
   return (
     <div className="flex items-center gap-2.5 sm:gap-3">
       <Link

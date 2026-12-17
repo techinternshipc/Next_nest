@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { getFileUrl } from '../../../lib/fileUrl';
-import AddproductsForm from '../../products/AddproductsForm';
-import DeleteButton from '../../products/DeleteButton';
+import { getFileUrl } from '@/lib/fileUrl';
+import { getProducts } from '@/lib/products';
+import AddproductsForm from './AddproductsForm';
+import DeleteButton from './DeleteButton';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
 function ProductSkeleton() {
@@ -26,19 +27,7 @@ function ProductSkeleton() {
 
 /* ---------- รายการสินค้าสำหรับ Admin ---------- */
 async function AdminProductList() {
-  const apiUrl =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:3001/api';
-
-  let products: any[] = [];
-
-  try {
-    const res = await fetch(`${apiUrl}/products`, { cache: 'no-store' });
-    if (res.ok) products = await res.json();
-  } catch (err) {
-    console.error('Fetch products failed:', err);
-  }
+  const products = await getProducts();
 
   if (products.length === 0) {
     return (
@@ -102,7 +91,7 @@ async function AdminProductList() {
 
               <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
                 <Link
-                  href={`/products/${product.id}`}
+                  href={`/admin/products/${product.id}`}
                   className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white"
                 >
                   ดู / แก้ไขรายละเอียด

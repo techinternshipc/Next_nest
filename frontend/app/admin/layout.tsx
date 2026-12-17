@@ -3,11 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-
-interface UserInfo {
-  email: string;
-  role: string;
-}
+import { clearAuth, getStoredUser } from '@/lib/auth';
+import type { UserInfo } from '@/lib/types';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -16,42 +13,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
+    const storedUser = getStoredUser();
 
-    // 1. ยังไม่ Login -> ดีดไปหน้า /login
-    if (!token || !savedUser) {
+    // 1. ยังไม่ Login หรือข้อมูลไม่สมบูรณ์ -> ดีดไปหน้า /login
+    if (!storedUser) {
       router.replace('/login');
       return;
     }
 
-    try {
-      const parsedUser: UserInfo = JSON.parse(savedUser);
-
-      // 2. Login แล้ว แต่ไม่ใช่ ADMIN -> ดีดกลับหน้าแรก
-      if (parsedUser.role !== 'ADMIN') {
-        router.replace('/');
-        return;
-      }
-
-      // 3. ผ่านเงื่อนไข -> อนุญาตให้เข้าใช้งาน
-      setUser(parsedUser);
-      setAuthorized(true);
-    } catch {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      router.replace('/login');
+    // 2. Login แล้ว แต่ไม่ใช่ ADMIN -> ดีดกลับหน้าแรก
+    if (storedUser.role !== 'ADMIN') {
+      router.replace('/');
+      return;
     }
+
+    // 3. ผ่านเงื่อนไข -> อนุญาตให้เข้าใช้งาน
+    setUser(storedUser);
+    setAuthorized(true);
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.dispatchEvent(new Event('auth-change'));
+    clearAuth();
     router.replace('/login');
   };
 
-  // ระหว่างเช็กสิทธิ์ แสดงหน้าโหลดเปล่าๆ เพื่อไม่ให้ UI หลังบ้านแวบออกมา
   if (!authorized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
@@ -71,7 +56,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex min-h-screen bg-slate-950 text-white">
-      {/* Sidebar ฝั่งซ้าย */}
       <aside className="flex w-64 shrink-0 flex-col border-r border-white/10 bg-slate-900/80 p-5 backdrop-blur-xl">
         <div className="mb-8 flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 font-bold">
@@ -94,7 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={item.href}
                 className={`block rounded-xl px-4 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? 'bg-gradient-to-r from-indigo-500/20 to-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30'
+                    ? 'border border-fuchsia-500/30 bg-gradient-to-r from-indigo-500/20 to-fuchsia-500/20 text-fuchsia-300'
                     : 'text-slate-400 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -121,7 +105,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
 
-      {/* พื้นที่แสดงเนื้อหาแต่ละหน้าใน /admin */}
       <main className="flex-1 overflow-y-auto p-6 sm:p-8">{children}</main>
     </div>
   );

@@ -28,7 +28,7 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
         throw new Error(`ลบไม่สำเร็จ (Status: ${res.status})`);
       }
 
-      router.push('/products');
+      router.push('/admin/products');
       router.refresh();
     } catch (err) {
       console.error('Delete error:', err);
@@ -40,9 +40,10 @@ export default function DeleteButton({ id, name }: DeleteButtonProps) {
 
   return (
     <button
+      type="button"
       onClick={handleDelete}
       disabled={isDeleting}
-      className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+      className="cursor-pointer rounded-xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isDeleting ? 'กำลังลบ...' : 'ลบสินค้า'}
     </button>

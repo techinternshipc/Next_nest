@@ -3,21 +3,19 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clearAuth, getStoredUser } from '@/lib/auth';
+import type { UserInfo } from '@/lib/types';
 
 export default function AuthStatusBar() {
-  const [user, setUser] = useState<{ email: string; role: string } | null>(null);
+  const [user, setUser] = useState<UserInfo | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const userStr = localStorage.getItem('user');
-    if (userStr) {
-      setUser(JSON.parse(userStr));
-    }
+    setUser(getStoredUser());
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearAuth();
     setUser(null);
     router.refresh();
   };
@@ -39,6 +37,7 @@ export default function AuthStatusBar() {
         {user.email} ({user.role})
       </span>
       <button
+        type="button"
         onClick={handleLogout}
         className="rounded-full border border-rose-400/30 bg-rose-500/20 px-4 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/30 hover:text-white"
       >

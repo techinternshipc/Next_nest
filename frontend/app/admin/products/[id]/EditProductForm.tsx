@@ -5,17 +5,8 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { getFileUrl } from '@/lib/fileUrl';
 import { fetchWithAuth } from '@/lib/api';
-
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  description?: string | null;
-  imageUrl?: string | null;
-  images?: string[] | null;
-  pdfUrl?: string | null;
-  videoUrl?: string | null;
-}
+import { uploadProductFile, uploadProductFiles } from '@/lib/products';
+import type { Product } from '@/lib/types';
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-amber-400/60 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-500/30';
@@ -44,54 +35,32 @@ export default function EditProductForm({ product }: { product: Product }) {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const token = localStorage.getItem('token');
-
   // ใช้ portal ได้เฉพาะฝั่ง client หลัง mount แล้ว
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const uploadSingle = async (file: File): Promise<string> => {
-  const token = localStorage.getItem('token');
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const res = await fetchWithAuth(`/products/upload`, {
-    method: 'POST',
-    body: formData,
-  });
-
-  if (!res.ok) throw new Error('อัปโหลดไฟล์ไม่สำเร็จ');
-  const data = await res.json();
-  return data.url;
-};
-
-  const uploadMultiple = async (files: File[]): Promise<string[]> => {
-    const uploadPromises = files.map((file) => uploadSingle(file));
-    return Promise.all(uploadPromises);
-  };
 
   const handleRemoveExistingImage = (targetUrl: string) => {
     setExistingImages((prev) => prev.filter((url) => url !== targetUrl));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const token = localStorage.getItem('token');
+    e.preventDefault();
+    setLoading(true);
+
+    try {
       let imageUrl = product.imageUrl || undefined;
       let images = [...existingImages];
       let pdfUrl = product.pdfUrl || undefined;
       let videoUrl = product.videoUrl || undefined;
 
-      if (coverFile) imageUrl = await uploadSingle(coverFile);
+      if (coverFile) imageUrl = await uploadProductFile(coverFile);
       if (newGalleryFiles.length > 0) {
-        const uploadedUrls = await uploadMultiple(newGalleryFiles);
+        const uploadedUrls = await uploadProductFiles(newGalleryFiles);
         images = [...images, ...uploadedUrls];
       }
-      if (pdfFile) pdfUrl = await uploadSingle(pdfFile);
-      if (videoFile) videoUrl = await uploadSingle(videoFile);
+      if (pdfFile) pdfUrl = await uploadProductFile(pdfFile);
+      if (videoFile) videoUrl = await uploadProductFile(videoFile);
 
       const res = await fetchWithAuth(`/products/${product.id}`, {
         method: 'PATCH',
@@ -132,7 +101,6 @@ export default function EditProductForm({ product }: { product: Product }) {
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
             <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-gradient-to-br from-amber-400/60 via-fuchsia-500/50 to-indigo-500/50 p-[1.5px] shadow-[0_30px_100px_-20px_rgba(245,158,11,0.4)]">
               <div className="rounded-[22px] bg-slate-900 p-6 sm:p-7">
-                {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                   <div>
                     <h2 className="bg-gradient-to-r from-white via-amber-200 to-orange-300 bg-clip-text text-2xl font-extrabold text-transparent">
@@ -185,7 +153,6 @@ export default function EditProductForm({ product }: { product: Product }) {
                     />
                   </div>
 
-                  {/* ส่วนไฟล์แนบ */}
                   <div className="space-y-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
                     <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
                       ไฟล์แนบ

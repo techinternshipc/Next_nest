@@ -1,9 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { getFileUrl } from '../../../lib/fileUrl';
-import EditProductForm from './EditProductForm';
-import DeleteButton from '../DeleteButton';
-import AdminOnly from '../AdminOnly';
+import { getFileUrl } from '@/lib/fileUrl';
+import { getProductById } from '@/lib/products';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
 function DetailSkeleton() {
@@ -31,15 +29,16 @@ function DetailSkeleton() {
 /* ---------- เนื้อหารายละเอียดสินค้า ---------- */
 async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const apiUrl = process.env.INTERNAL_API_URL || 'http://backend:3001/api';
+  const product = await getProductById(id);
 
-  const res = await fetch(`${apiUrl}/products/${id}`, { cache: 'no-store' });
-  if (!res.ok) {
+  if (!product) {
     return (
       <div className="flex flex-col items-center rounded-3xl border border-rose-500/30 bg-rose-500/10 px-6 py-16 text-center">
         <span className="mb-3 text-4xl">⚠️</span>
         <p className="text-lg font-semibold text-rose-100">ไม่พบข้อมูลสินค้า</p>
-        <p className="mt-1 text-sm text-rose-200/70">สินค้านี้อาจถูกลบไปแล้ว หรือรหัสสินค้าไม่ถูกต้อง</p>
+        <p className="mt-1 text-sm text-rose-200/70">
+          สินค้านี้อาจถูกลบไปแล้ว หรือรหัสสินค้าไม่ถูกต้อง
+        </p>
         <Link
           href="/products"
           className="mt-6 rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-white transition hover:bg-white/10"
@@ -50,12 +49,11 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
     );
   }
 
-  const product = await res.json();
   const galleryImages: string[] = Array.isArray(product.images) ? product.images : [];
 
   return (
     <>
-      {/* แถบด้านบน: ปุ่มกลับ + ปุ่มจัดการ */}
+      {/* แถบด้านบน: ปุ่มกลับ */}
       <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/products"
@@ -63,12 +61,6 @@ async function ProductDetailContent({ params }: { params: Promise<{ id: string }
         >
           กลับหน้ารายการสินค้า
         </Link>
-        <AdminOnly>
-  <div className="flex items-center gap-2">
-    <EditProductForm product={product} />
-    <DeleteButton id={product.id} name={product.name} />
-  </div>
-</AdminOnly>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">
@@ -205,7 +197,6 @@ export default function ProductDetailPage({
 }) {
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
-      {/* พื้นหลัง mesh gradient + เส้นตาราง */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-indigo-600/40 blur-[120px]" />
         <div className="absolute -right-32 top-20 h-[30rem] w-[30rem] rounded-full bg-fuchsia-600/30 blur-[130px]" />

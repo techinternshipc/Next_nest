@@ -2,16 +2,14 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import NavbarAuth from './NavbarAuth';
 import HeroActions from './HeroAction';
+import { getApiUrl } from '@/lib/config';
 
 // 1. ส่วนเช็กสถานะการเชื่อมต่อ Backend (ทำงานผ่าน Suspense)
 async function BackendStatus() {
-  const apiUrl =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:3001/api';
+  const apiUrl = getApiUrl(); // ยุบ 4 บรรทัดเดิมเหลือแค่นี้
 
   try {
-    const res = await fetch(`${apiUrl}`, {
+    const res = await fetch(apiUrl, {
       cache: 'no-store',
     });
 

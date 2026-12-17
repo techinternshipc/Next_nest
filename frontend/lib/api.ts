@@ -1,12 +1,11 @@
-import { getApiUrl } from './fileUrl';
+import { getApiUrl } from './config';
+import { clearAuth, getToken } from './auth';
 
 export async function fetchWithAuth(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<Response> {
-  const token =
-    typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
+  const token = getToken();
   const headers = new Headers(options.headers);
 
   // 1. แนบ Token ให้อัตโนมัติถ้ามี
@@ -30,8 +29,7 @@ export async function fetchWithAuth(
 
   // 3. ถ้า Token หมดอายุหรือไม่ถูกต้อง (401) ให้ล้างข้อมูลแล้วเด้งไปหน้า Login
   if (res.status === 401 && typeof window !== 'undefined') {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearAuth();
     window.location.href = '/login';
   }
 

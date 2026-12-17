@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { getFileUrl } from '@/lib/fileUrl';
 import { fetchWithAuth } from '@/lib/api';
+import { uploadProductFile, uploadProductFiles } from '@/lib/products';
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-fuchsia-400/60 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30';
@@ -30,48 +31,27 @@ export default function AddproductsForm() {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const token = localStorage.getItem('token');
-
   // ใช้ portal ได้เฉพาะฝั่ง client หลัง mount แล้ว
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const uploadSingle = async (file: File): Promise<string> => {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const res = await fetchWithAuth(`/products/upload`, {
-    method: 'POST',
-    body: formData,
-  });
-
-  if (!res.ok) throw new Error('อัปโหลดไฟล์ไม่สำเร็จ');
-  const data = await res.json();
-  return data.url;
-};
-
-  const uploadMultiple = async (files: File[]): Promise<string[]> => {
-    const uploadPromises = files.map((file) => uploadSingle(file));
-    return Promise.all(uploadPromises);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const token = localStorage.getItem('token');
+    e.preventDefault();
+    setLoading(true);
+
+    try {
       let imageUrl: string | undefined;
       let images: string[] = [];
       let pdfUrl: string | undefined;
       let videoUrl: string | undefined;
 
-      if (coverFile) imageUrl = await uploadSingle(coverFile);
-      if (galleryFiles.length > 0) images = await uploadMultiple(galleryFiles);
-      if (pdfFile) pdfUrl = await uploadSingle(pdfFile);
-      if (videoFile) videoUrl = await uploadSingle(videoFile);
+      if (coverFile) imageUrl = await uploadProductFile(coverFile);
+      if (galleryFiles.length > 0) images = await uploadProductFiles(galleryFiles);
+      if (pdfFile) pdfUrl = await uploadProductFile(pdfFile);
+      if (videoFile) videoUrl = await uploadProductFile(videoFile);
 
-      const res = await fetchWithAuth(`/products`, {
+      const res = await fetchWithAuth('/products', {
         method: 'POST',
         body: JSON.stringify({
           name,
@@ -119,7 +99,6 @@ export default function AddproductsForm() {
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
             <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-gradient-to-br from-indigo-500/60 via-fuchsia-500/50 to-cyan-400/40 p-[1.5px] shadow-[0_30px_100px_-20px_rgba(168,85,247,0.5)]">
               <div className="rounded-[22px] bg-slate-900 p-6 sm:p-7">
-                {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                   <div>
                     <h2 className="bg-gradient-to-r from-white via-indigo-200 to-fuchsia-300 bg-clip-text text-2xl font-extrabold text-transparent">
@@ -175,7 +154,6 @@ export default function AddproductsForm() {
                     />
                   </div>
 
-                  {/* ส่วนอัปโหลดไฟล์ */}
                   <div className="space-y-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
                     <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
                       ไฟล์แนบ

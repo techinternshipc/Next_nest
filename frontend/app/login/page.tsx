@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { getApiUrl } from '@/lib/config';
+import { saveAuth } from '@/lib/auth';
 
 const inputClass =
   'w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-fuchsia-400/60 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30';
@@ -21,8 +23,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
-      const res = await fetch(`${apiUrl}/auth/login`, {
+      const res = await fetch(`${getApiUrl()}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -34,12 +35,12 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      saveAuth(data.access_token, data.user);
+
       if (data.user?.role === 'ADMIN') {
-        router.push('/admin');     // แอดมินเข้าหลังบ้านเลย
+        router.push('/admin');
       } else {
-        router.push('/products');  // ยูสเซอร์ทั่วไปเข้าหน้าสินค้า
+        router.push('/products');
       }
       router.refresh();
     } catch {
@@ -51,14 +52,11 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-12">
-      {/* แสง Gradient ด้านหลัง */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-3xl" />
 
-      {/* การ์ดขอบ Gradient */}
       <div className="relative w-full max-w-md rounded-3xl bg-gradient-to-br from-indigo-500/60 via-fuchsia-500/50 to-cyan-400/40 p-[1.5px] shadow-[0_30px_100px_-20px_rgba(168,85,247,0.45)]">
         <div className="rounded-[22px] bg-slate-900/95 p-7 backdrop-blur-xl sm:p-8">
-          {/* Header */}
           <div className="mb-7 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-xl shadow-lg shadow-purple-900/40">
               🔐
@@ -71,7 +69,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Error Alert */}
           {error && (
             <div className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
               {error}
@@ -127,7 +124,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Footer Link */}
           <p className="mt-6 text-center text-sm text-slate-400">
             ยังไม่มีบัญชีใช่ไหม?{' '}
             <Link

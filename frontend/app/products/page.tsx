@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { getFileUrl } from '../../lib/fileUrl';
+import { getFileUrl } from '@/lib/fileUrl';
+import { getProducts } from '@/lib/products';
 import AuthStatusBar from './AuthStatusBar';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
@@ -10,9 +11,8 @@ function ProductSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-3xl border border-white/10 bg-white/5">
           <div className="h-52 animate-pulse bg-gradient-to-br from-white/10 to-white/5" />
-          <div className="flex items-center justify-between gap-3 p-5">
+          <div className="p-5">
             <div className="h-5 w-2/3 animate-pulse rounded-full bg-white/10" />
-            <div className="h-9 w-16 animate-pulse rounded-xl bg-white/10" />
           </div>
         </div>
       ))}
@@ -22,20 +22,7 @@ function ProductSkeleton() {
 
 /* ---------- รายการสินค้า ---------- */
 async function ProductList() {
-  // รองรับทั้ง Docker Server (INTERNAL_API_URL) และ Local Windows (NEXT_PUBLIC_API_URL)
-  const apiUrl =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:3001/api';
-
-  let products: any[] = [];
-
-  try {
-    const res = await fetch(`${apiUrl}/products`, { cache: 'no-store' });
-    if (res.ok) products = await res.json();
-  } catch (err) {
-    console.error('Fetch products failed:', err);
-  }
+  const products = await getProducts();
 
   if (products.length === 0) {
     return (
@@ -102,7 +89,6 @@ async function ProductList() {
               <h2 className="line-clamp-1 text-lg font-semibold text-white transition group-hover:text-fuchsia-200">
                 {product.name}
               </h2>
-
             </div>
           </div>
         ))}
@@ -133,7 +119,6 @@ export default function ProductsPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            {/* แสดงปุ่มเพิ่มสินค้าเฉพาะ ADMIN */}
             <AuthStatusBar />
           </div>
         </div>
@@ -147,7 +132,7 @@ export default function ProductsPage() {
             รายการสินค้าทั้งหมด
           </h1>
           <p className="mt-3 max-w-xl text-base text-slate-400">
-            จัดการสินค้าทั้งหมดของคุณในที่เดียว
+            เลือกชมรายการสินค้าและรายละเอียดทั้งหมด
           </p>
         </header>
 

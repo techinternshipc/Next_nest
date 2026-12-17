@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProductById } from '@/lib/products';
@@ -5,7 +6,19 @@ import { getFileUrl } from '@/lib/fileUrl';
 import DeleteButton from '../DeleteButton';
 import EditProductForm from './EditProductForm';
 
-export default async function AdminEditProductPage({
+function AdminProductDetailSkeleton() {
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="h-16 w-1/2 animate-pulse rounded-2xl bg-white/10" />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="aspect-[4/3] animate-pulse rounded-3xl bg-white/10 lg:col-span-3" />
+        <div className="h-72 animate-pulse rounded-3xl bg-white/10 lg:col-span-2" />
+      </div>
+    </div>
+  );
+}
+
+async function AdminEditProductContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -21,7 +34,6 @@ export default async function AdminEditProductPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      {/* แถบหัวข้อ + ปุ่มจัดการ */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <Link
@@ -49,9 +61,7 @@ export default async function AdminEditProductPage({
         </div>
       </div>
 
-      {/* แสดงรายละเอียดสินค้าปัจจุบัน */}
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* ฝั่งซ้าย: รูปหน้าปก + แกลเลอรี */}
         <div className="space-y-4 lg:col-span-3">
           <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04]">
             {product.imageUrl ? (
@@ -93,7 +103,6 @@ export default async function AdminEditProductPage({
           )}
         </div>
 
-        {/* ฝั่งขวา: ข้อมูลและไฟล์แนบ */}
         <div className="space-y-5 rounded-3xl border border-white/10 bg-white/[0.04] p-6 lg:col-span-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
@@ -141,5 +150,17 @@ export default async function AdminEditProductPage({
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminEditProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<AdminProductDetailSkeleton />}>
+      <AdminEditProductContent params={params} />
+    </Suspense>
   );
 }

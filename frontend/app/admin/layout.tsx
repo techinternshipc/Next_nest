@@ -1,12 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { clearAuth, getStoredUser } from '@/lib/auth';
 import type { UserInfo } from '@/lib/types';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+function AdminLoadingFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
+      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-6 py-4 text-sm">
+        <span className="h-3 w-3 animate-ping rounded-full bg-fuchsia-400" />
+        <span>กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</span>
+      </div>
+    </div>
+  );
+}
+
+function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<UserInfo | null>(null);
@@ -15,19 +26,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     const storedUser = getStoredUser();
 
-    // 1. ยังไม่ Login หรือข้อมูลไม่สมบูรณ์ -> ดีดไปหน้า /login
     if (!storedUser) {
       router.replace('/login');
       return;
     }
 
-    // 2. Login แล้ว แต่ไม่ใช่ ADMIN -> ดีดกลับหน้าแรก
     if (storedUser.role !== 'ADMIN') {
       router.replace('/');
       return;
     }
 
-    // 3. ผ่านเงื่อนไข -> อนุญาตให้เข้าใช้งาน
     setUser(storedUser);
     setAuthorized(true);
   }, [router]);
@@ -38,14 +46,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   if (!authorized) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
-        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-6 py-4 text-sm">
-          <span className="h-3 w-3 animate-ping rounded-full bg-fuchsia-400" />
-          <span>กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</span>
-        </div>
-      </div>
-    );
+    return <AdminLoadingFallback />;
   }
 
   const menuItems = [
@@ -71,7 +72,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <nav className="flex-1 space-y-1.5">
           {menuItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive =
+              item.href === '/admin'
+                ? pathname === '/admin'
+                : pathname.startsWith(item.href);
+
             return (
               <Link
                 key={item.href}
@@ -107,5 +112,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       <main className="flex-1 overflow-y-auto p-6 sm:p-8">{children}</main>
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<AdminLoadingFallback />}>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </Suspense>
   );
 }

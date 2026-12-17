@@ -36,7 +36,11 @@ export default function LoginPage() {
 
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(data.user));
-      router.push('/');
+      if (data.user?.role === 'ADMIN') {
+        router.push('/admin');     // แอดมินเข้าหลังบ้านเลย
+      } else {
+        router.push('/products');  // ยูสเซอร์ทั่วไปเข้าหน้าสินค้า
+      }
       router.refresh();
     } catch {
       setError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');

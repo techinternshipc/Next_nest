@@ -53,9 +53,9 @@ export default function NavbarAuth() {
             {user.email}
           </span>
           {user.role === 'ADMIN' && (
-            <span className="hidden rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300 sm:inline-block">
+            <Link href="/admin" className="hidden rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300 sm:inline-block">
               ADMIN
-            </span>
+            </Link>
           )}
         </div>
 

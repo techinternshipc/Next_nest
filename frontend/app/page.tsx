@@ -41,6 +41,8 @@ export default function Home() {
   // 📌 จุดสำหรับเชื่อมต่อ URL รูปภาพหน้าปกจากระบบ Admin ใน Step ถัดไป
   // หากมี URL รูปจาก Backend ให้นำมาใส่ในตัวแปรนี้ ระบบจะแสดงรูปปกแทนการ์ดตัวอย่างทันที
   const heroCoverUrl: string | null = null;
+  //
+  //const heroCoverUrl: string | null = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80';
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">

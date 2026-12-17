@@ -50,10 +50,10 @@ export const defaultLandingData: LandingData = {
   brandName: 'InternPort',
   hero: {
     badge: 'Internship Portfolio 2026',
-    name: 'ชื่อ-นามสกุลของคุณ',
+    name: 'M.Suchart',
     role: 'Full-Stack Developer Intern',
-    headlineHighlight: 'บันทึกผลงานและระบบจริง',
-    headlineRest: 'ตลอดการฝึกงานสายพัฒนาเว็บ',
+    headlineHighlight: 'บันทึกผลงาน',
+    headlineRest: 'ตลอดการฝึกงานสาย Developer',
     description:
       'รวบรวมโปรเจกต์ ระบบที่ลงมือออกแบบ พัฒนา และนำขึ้นใช้งานจริงระหว่างฝึกงาน ตั้งแต่หน้าบ้าน หลังบ้าน ฐานข้อมูล ไปจนถึงการ Deploy บน Server',
     coverImageUrl: null,
@@ -76,7 +76,7 @@ export const defaultLandingData: LandingData = {
     {
       category: 'Frontend',
       accent: 'from-indigo-500 to-cyan-400',
-      items: ['Next.js (App Router)', 'React', 'TypeScript', 'Tailwind CSS'],
+      items: ['Next.js', 'TypeScript', 'Tailwind CSS'],
     },
     {
       category: 'Backend & API',
@@ -96,21 +96,21 @@ export const defaultLandingData: LandingData = {
   ],
   timeline: [
     {
-      period: 'ช่วงที่ 1 • เดือนที่ 1',
+      period: 'ช่วงที่ 1 • เดือนที่ ----',
       title: 'เรียนรู้ Tech Stack และวางโครงสร้างระบบ',
       description:
         'ศึกษา Next.js, NestJS, Prisma ORM และออกแบบสถาปัตยกรรมฐานข้อมูล รวมถึงสร้าง API พื้นฐานสำหรับระบบ CRUD',
       highlights: ['ตั้งค่าโปรเจกต์ Next.js + NestJS', 'เชื่อมต่อ PostgreSQL ด้วย Prisma', 'ทดสอบ API ด้วย Postman'],
     },
     {
-      period: 'ช่วงที่ 2 • เดือนที่ 2–3',
+      period: 'ช่วงที่ 2 • เดือนที่ ----',
       title: 'พัฒนาระบบ Authentication, สื่อ และแยกสิทธิ์ Admin',
       description:
         'ทำระบบ Login/Register ด้วย JWT แยกสิทธิ์ User/Admin เชื่อมต่อ MinIO สำหรับเก็บรูปภาพ เอกสาร PDF และวิดีโอ พร้อมจัดโครงสร้างโค้ดให้รองรับการขยายระบบ',
       highlights: ['JWT Auth & Role Guard', 'อัปโหลดรูป แกลเลอรี PDF วิดีโอผ่าน MinIO', 'แยกโครงสร้างหน้าบ้าน-หลังบ้าน'],
     },
     {
-      period: 'ช่วงที่ 3 • เดือนที่ 4',
+      period: 'ช่วงที่ 3 • เดือนที่ ----',
       title: 'Deploy ขึ้น Server จริงและจัดทำระบบโชว์ผลงาน',
       description:
         'ทำ Docker Containerization วางระบบ Automated Deploy ด้วย GitHub Actions และสร้างหน้า Landing Page เพื่อสรุปและนำเสนอผลงานทั้งหมด',
@@ -118,12 +118,12 @@ export const defaultLandingData: LandingData = {
     },
   ],
   contact: {
-    title: 'สนใจพูดคุยหรือดูผลงานเพิ่มเติม?',
+    title: 'สนใจพูดคุยหรือดูผลงานเพิ่มเติม',
     description:
-      'สามารถติดต่อสอบถามรายละเอียดโปรเจกต์ หรือดูซอร์สโค้ดและเอกสารสรุปการฝึกงานได้จากช่องทางด้านล่างครับ',
-    email: 'your.email@example.com',
+      'สามารถติดต่อสอบถามรายละเอียดโปรเจกต์ หรือดูซอร์สโค้ดและการฝึกงานได้จากช่องทางด้านล่างครับ',
+    email: 'techinternshipc@gmail.com',
     githubUrl: 'https://github.com/techinternshipc',
-    linkedinUrl: 'https://linkedin.com',
+    linkedinUrl: '#',
     resumeUrl: '#',
   },
 };

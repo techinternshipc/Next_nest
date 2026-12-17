@@ -1,9 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { getFileUrl } from '../../lib/fileUrl';
-import AddproductsForm from './AddproductsForm';
-import DeleteButton from './DeleteButton';
-import AdminOnly from './AdminOnly';
 import AuthStatusBar from './AuthStatusBar';
 
 /* ---------- Skeleton ระหว่างโหลด ---------- */
@@ -48,7 +45,7 @@ async function ProductList() {
         </div>
         <p className="text-lg font-semibold text-white">ยังไม่มีสินค้าในระบบ</p>
         <p className="mt-1 text-sm text-slate-400">
-          เข้าสู่ระบบ Admin แล้วกดปุ่ม &quot;+ เพิ่มสินค้าใหม่&quot; ด้านบนเพื่อเริ่มต้นได้เลยครับ
+          ขณะนี้ยังไม่มีรายการสินค้าแสดงในระบบ
         </p>
       </div>
     );
@@ -106,12 +103,6 @@ async function ProductList() {
                 {product.name}
               </h2>
 
-              {/* แสดงปุ่มลบเฉพาะ ADMIN */}
-              <AdminOnly>
-                <div className="relative z-20 shrink-0">
-                  <DeleteButton id={product.id} name={product.name} />
-                </div>
-              </AdminOnly>
             </div>
           </div>
         ))}
@@ -143,9 +134,6 @@ export default function ProductsPage() {
 
           <div className="flex items-center gap-3">
             {/* แสดงปุ่มเพิ่มสินค้าเฉพาะ ADMIN */}
-            <AdminOnly>
-              <AddproductsForm />
-            </AdminOnly>
             <AuthStatusBar />
           </div>
         </div>
